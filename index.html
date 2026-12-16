@@ -8,6 +8,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Google Fonts Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -100,7 +102,7 @@
           <i data-lucide="globe" class="w-3.5 h-3.5"></i> Portal Institucional
         </a>
         <span class="text-slate-600">|</span>
-        <span class="text-slate-400 text-[11px] flex items-center gap-1">
+        <span id="cloudSyncBadge" class="text-slate-400 text-[11px] flex items-center gap-1">
           <i data-lucide="shield-check" class="w-3.5 h-3.5 text-red-400"></i> Acceso Abierto (Estudiantes y Público)
         </span>
       </div>
@@ -118,13 +120,9 @@
               class="h-9 w-auto object-contain"
               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
             >
-            <!-- Trazado SVG oficial idéntico al logo adjunto -->
             <svg style="display:none;" viewBox="0 0 225 111" class="h-9 w-auto" xmlns="http://www.w3.org/2000/svg">
-              <!-- Escudo V azul marino -->
               <path d="M8 20 L25 11 V72 L45 86 L65 72 V11 L82 20 V80 L45 105 L8 80 Z" fill="#003B73"/>
-              <!-- Emblema L rojo institucional -->
               <path d="M29 10 L45 2 V63 L59 72 L45 81 L29 70 Z" fill="#B71C1C"/>
-              <!-- Texto Institucional -->
               <text x="90" y="34" fill="#003B73" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="400" letter-spacing="0.2">INSTITUTO SUPERIOR</text>
               <text x="90" y="56" fill="#003B73" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="600" letter-spacing="0.2">TECNOLÓGICO</text>
               <text x="90" y="79" fill="#003B73" font-family="Inter, Arial, sans-serif" font-size="18.5" font-weight="800" letter-spacing="0.2">VICENTE LEÓN</text>
@@ -384,6 +382,9 @@
             <p id="activeFilterSummary" class="text-xs text-slate-500">Acceso libre para estudiantes, docentes y público general</p>
           </div>
           <div class="flex items-center gap-2 text-xs">
+            <button type="button" onclick="syncFromCloud(true)" title="Sincronizar catálogo desde la nube" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 flex items-center gap-1 font-medium shadow-sm transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-red-600"></i> Actualizar
+            </button>
             <button type="button" onclick="openUserManualModal()" class="px-2.5 py-1 rounded-lg border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-700 flex items-center gap-1 font-medium shadow-sm transition">
               <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> Ayuda / Manual
             </button>
@@ -421,7 +422,6 @@
   <!-- ================= MODAL: USER MANUAL (PUBLIC, STUDENTS & STAFF) ================= -->
   <div id="userManualModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
     <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 my-6 flex flex-col max-h-[90vh]">
-      <!-- Header -->
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white rounded-t-2xl">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shadow-sm">
@@ -437,7 +437,6 @@
         </button>
       </div>
 
-      <!-- Manual Navigation Tabs -->
       <div class="px-6 pt-3 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-2 text-xs font-semibold">
         <button type="button" onclick="switchManualTab('estudiantes')" id="manualTab-estudiantes" class="py-2 px-3 border-b-2 border-red-600 text-red-600 flex items-center gap-1.5">
           <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> 1. Estudiantes y Público General
@@ -450,10 +449,7 @@
         </button>
       </div>
 
-      <!-- Manual Body -->
       <div class="p-6 overflow-y-auto space-y-5 text-xs text-slate-700 leading-relaxed">
-        
-        <!-- TAB 1: ESTUDIANTES Y PÚBLICO GENERAL -->
         <div id="manualContent-estudiantes" class="space-y-4">
           <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-start gap-3">
             <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -500,7 +496,6 @@
           </div>
         </div>
 
-        <!-- TAB 2: PERSONAL DOCENTE -->
         <div id="manualContent-docentes" class="hidden space-y-4">
           <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
             <h4 class="font-bold text-blue-900 text-sm mb-1">Registro Rápido e Ingreso de Docentes</h4>
@@ -536,7 +531,6 @@
           </div>
         </div>
 
-        <!-- TAB 3: ADMINISTRACIÓN -->
         <div id="manualContent-admin" class="hidden space-y-4">
           <div class="bg-red-50 border border-red-200 rounded-xl p-4">
             <h4 class="font-bold text-red-900 text-sm mb-1">Panel de Control de Biblioteca / Administración</h4>
@@ -572,10 +566,8 @@
             </div>
           </div>
         </div>
-
       </div>
 
-      <!-- Footer -->
       <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex items-center justify-between">
         <span class="text-[11px] text-slate-500">Soporte técnico: <strong>biblioteca@istvicenteleon.edu.ec</strong></span>
         <button type="button" onclick="closeUserManualModal()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold transition">
@@ -744,6 +736,7 @@
           </div>
 
           <input type="hidden" id="newFileUrl" value="">
+          <input type="hidden" id="newStoragePath" value="">
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -874,7 +867,6 @@
   <!-- ================= MODAL: INTERACTIVE PRINTABLE REPORTS (ADMIN) ================= -->
   <div id="reportsModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
     <div class="bg-white w-full max-w-5xl rounded-2xl shadow-2xl border border-slate-200 my-4 flex flex-col max-h-[92vh]">
-      <!-- Header -->
       <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50 rounded-t-2xl no-print">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center shadow-sm">
@@ -895,7 +887,6 @@
         </div>
       </div>
 
-      <!-- Interactive Report Filters -->
       <div class="px-6 py-3 bg-white border-b border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs no-print">
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Filtrar por Carrera</label>
@@ -943,9 +934,7 @@
         </div>
       </div>
 
-      <!-- Printable Area -->
       <div id="printableReportArea" class="p-6 overflow-y-auto flex-grow bg-white text-slate-900">
-        <!-- Institutional Print Header -->
         <div class="flex items-center justify-between border-b-2 border-red-700 pb-4 mb-5">
           <div class="flex items-center gap-3">
             <div class="h-14 px-2 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden flex-shrink-0">
@@ -976,7 +965,6 @@
           </div>
         </div>
 
-        <!-- Summary KPIs -->
         <div class="grid grid-cols-4 gap-3 mb-5">
           <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70">
             <span class="text-[10px] uppercase font-bold text-slate-500 block">Documentos Listados</span>
@@ -996,7 +984,6 @@
           </div>
         </div>
 
-        <!-- Data Table -->
         <div class="overflow-x-auto border border-slate-300 rounded-xl">
           <table class="w-full text-left border-collapse text-[11px]">
             <thead id="reportTableHead" class="bg-slate-900 text-white uppercase text-[10px]">
@@ -1006,7 +993,6 @@
           </table>
         </div>
 
-        <!-- Signature Footer for Print -->
         <div class="mt-10 pt-6 grid grid-cols-2 gap-8 text-center text-[11px] text-slate-600">
           <div>
             <div class="border-t border-slate-400 w-56 mx-auto pt-1.5 font-semibold text-slate-800">Responsable de Biblioteca ISTVL</div>
@@ -1024,7 +1010,6 @@
   <!-- ================= MODAL: USER MANAGEMENT (ADMIN ONLY) ================= -->
   <div id="usersManagementModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
     <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-slate-200 my-6 flex flex-col max-h-[90vh]">
-      <!-- Header -->
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 rounded-t-2xl">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center shadow-sm">
@@ -1040,9 +1025,7 @@
         </button>
       </div>
 
-      <!-- Content -->
       <div class="p-6 overflow-y-auto space-y-6 text-xs">
-        <!-- Create / Edit Docente Form -->
         <form id="adminUserForm" onsubmit="handleAdminSaveUser(event)" class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
           <input type="hidden" id="editUserIndex" value="-1">
           <div class="flex items-center justify-between">
@@ -1078,7 +1061,6 @@
           </div>
         </form>
 
-        <!-- Users List Table -->
         <div>
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
             <h4 class="font-bold text-slate-800 flex items-center gap-2">
@@ -1130,13 +1112,11 @@
         </button>
       </div>
 
-      <!-- Notice for Students & Public -->
       <div class="mb-3 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 text-[11px] text-emerald-800 flex items-start gap-2">
         <i data-lucide="info" class="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5"></i>
         <span><strong>Estudiantes y Público General:</strong> No necesitan cuenta para leer o descargar documentos. Cierre esta ventana y use el buscador libremente.</span>
       </div>
 
-      <!-- Tabs: Iniciar Sesión vs Registro Docente -->
       <div class="flex border-b border-slate-200 mb-4 text-xs font-semibold">
         <button type="button" onclick="switchAuthTab('login')" id="authTab-login" class="flex-1 py-2 border-b-2 border-red-600 text-red-600 text-center">
           Iniciar Sesión
@@ -1146,7 +1126,6 @@
         </button>
       </div>
 
-      <!-- FORMULARIO: INICIAR SESIÓN -->
       <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-3.5 text-xs">
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Correo Institucional *</label>
@@ -1162,7 +1141,6 @@
         </button>
       </form>
 
-      <!-- FORMULARIO: REGISTRO RÁPIDO DOCENTE -->
       <form id="registerDocenteForm" onsubmit="handleRegisterDocenteSubmit(event)" class="hidden space-y-3 text-xs">
         <div class="bg-blue-50/70 border border-blue-100 rounded-lg p-2.5 text-[11px] text-blue-800">
           Registro exclusivo para personal docente. Su <strong>número de cédula</strong> será su contraseña de ingreso.
@@ -1273,20 +1251,27 @@
       name: "Administración Biblioteca ISTVL"
     };
 
-    // Configuración interna silenciosa de respaldo en la nube por tipo de documento
-    const CLOUD_REPOSITORY_CONFIG = {
-      foldersByType: {
-        "Guía Académica": "1QP596v-YlwXbtwnGrgMYr6wjt8Er0lGC",
-        "Proyecto Integrador": "1drTRodrus31ZItY8mvjOjt2KlIo1F953",
-        "Tesis de Grado": "11T02EQWQpxkoCCkGrJaNoQygVSjIBK3m",
-        "Libro Digital": "15rHbiF_F0UJCIIaVBfoG74ebq8Jfw_sK"
-      },
-      defaultFolderId: "1QP596v-YlwXbtwnGrgMYr6wjt8Er0lGC",
-      silentUploadEndpoint: "https://script.google.com/macros/s/AKfycbyzSr1q71TGsUczxyp11cxw2IQnu25CmskAJWv89CYHF33lQjxvxaK2A1cvnTMNx4sDiA/exec"
+    // =========================================================================
+    // CONFIGURACIÓN DE BASE DE DATOS Y ALMACENAMIENTO EN LA NUBE (SUPABASE)
+    // Cree su proyecto gratuito en https://supabase.com y pegue aquí sus 2 claves
+    // para guardar archivos PDF y registros de forma permanente para todos.
+    // =========================================================================
+    const SUPABASE_CONFIG = {
+      url: "https://repositorio-istvl.supabase.co",      // <-- PEGAR AQUÍ SU "Project URL" DE SUPABASE (ej: https://xyz.supabase.co)
+      anonKey: "segufxgoizzojtzotqvr",  // <-- PEGAR AQUÍ SU "anon public key" DE SUPABASE
+      bucketName: "repositorio-pdfs"
     };
 
-    function getTargetFolderIdByType(docType) {
-      return CLOUD_REPOSITORY_CONFIG.foldersByType[docType] || CLOUD_REPOSITORY_CONFIG.defaultFolderId;
+    const FOLDER_PREFIX_BY_TYPE = {
+      "Guía Académica": "guias-academicas",
+      "Proyecto Integrador": "proyectos-integradores",
+      "Tesis de Grado": "tesis-grado",
+      "Libro Digital": "libros-digitales"
+    };
+
+    let supabaseClient = null;
+    if (SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey && window.supabase) {
+      supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
     }
 
     let selectedLocalPdfFile = null;
@@ -1315,74 +1300,205 @@
       if (sizeEl) sizeEl.innerText = `Tamaño: ${sizeMB} MB • Listo para guardar`;
     }
 
-    async function processSelectedFileSilently(file, metadata) {
-      if (!file) return "";
-
+    async function saveDocumentToCloud(docData, pdfFile) {
       const progressWrapper = document.getElementById('uploadProgressWrapper');
       const progressBar = document.getElementById('uploadProgressBar');
       const progressPct = document.getElementById('uploadProgressPct');
       const progressLabel = document.getElementById('uploadProgressLabel');
 
       if (progressWrapper) progressWrapper.classList.remove('hidden');
-      if (progressBar) progressBar.style.width = '25%';
-      if (progressPct) progressPct.innerText = '25%';
-      if (progressLabel) progressLabel.innerText = 'Procesando archivo PDF...';
+      if (progressBar) progressBar.style.width = '30%';
+      if (progressPct) progressPct.innerText = '30%';
+      if (progressLabel) progressLabel.innerText = 'Preparando documento...';
 
-      const targetFolderId = getTargetFolderIdByType(metadata.type);
-
-      if (CLOUD_REPOSITORY_CONFIG.silentUploadEndpoint) {
+      // MODO 1: Supabase configurado (Guarda PDF en Storage y datos en PostgreSQL)
+      if (supabaseClient) {
         try {
-          const base64Data = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result.split(',')[1]);
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-          });
+          let fileUrl = docData.fileUrl || "";
+          let storagePath = docData.storagePath || "";
 
-          if (progressBar) progressBar.style.width = '65%';
-          if (progressPct) progressPct.innerText = '65%';
-          if (progressLabel) progressLabel.innerText = 'Almacenando en repositorio institucional...';
+          if (pdfFile) {
+            if (progressLabel) progressLabel.innerText = 'Subiendo archivo PDF a la nube...';
+            if (progressBar) progressBar.style.width = '55%';
+            if (progressPct) progressPct.innerText = '55%';
 
-          const response = await fetch(CLOUD_REPOSITORY_CONFIG.silentUploadEndpoint, {
-            method: 'POST',
-            body: JSON.stringify({
-              folderId: targetFolderId,
-              docType: metadata.type,
-              fileName: `${metadata.codigo}_${file.name}`,
-              mimeType: 'application/pdf',
-              base64: base64Data
-            })
-          });
-          const result = await response.json();
-          if (result && result.fileId) {
-            if (progressBar) progressBar.style.width = '100%';
-            if (progressPct) progressPct.innerText = '100%';
-            return `https://drive.google.com/file/d/${result.fileId}/preview`;
+            const folder = FOLDER_PREFIX_BY_TYPE[docData.type] || "otros";
+            const cleanName = pdfFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+            storagePath = `${folder}/${docData.codigo}_${Date.now()}_${cleanName}`;
+
+            const { error: uploadErr } = await supabaseClient.storage
+              .from(SUPABASE_CONFIG.bucketName)
+              .upload(storagePath, pdfFile, { contentType: 'application/pdf', upsert: true });
+
+            if (uploadErr) throw uploadErr;
+
+            const { data: publicUrlData } = supabaseClient.storage
+              .from(SUPABASE_CONFIG.bucketName)
+              .getPublicUrl(storagePath);
+
+            fileUrl = publicUrlData.publicUrl;
           }
+
+          if (progressBar) progressBar.style.width = '80%';
+          if (progressPct) progressPct.innerText = '80%';
+          if (progressLabel) progressLabel.innerText = 'Guardando ficha bibliográfica...';
+
+          const dbRecord = {
+            id: docData.id,
+            codigo: docData.codigo,
+            isbn: docData.isbn || "",
+            doi: docData.doi || "",
+            file_url: fileUrl,
+            storage_path: storagePath,
+            type: docData.type,
+            career: docData.career,
+            title: docData.title,
+            author: docData.author,
+            advisor: docData.advisor || "",
+            year: docData.year,
+            pages: docData.pages || 0,
+            keywords: docData.keywords || [],
+            abstract: docData.abstract,
+            views: docData.views || 1,
+            downloads: docData.downloads || 0
+          };
+
+          const { error: dbErr } = await supabaseClient
+            .from('documentos')
+            .upsert(dbRecord, { onConflict: 'id' });
+
+          if (dbErr) throw dbErr;
+
+          if (progressBar) progressBar.style.width = '100%';
+          if (progressPct) progressPct.innerText = '100%';
+          return {
+            synced: true,
+            fileUrl,
+            storagePath
+          };
         } catch (err) {
-          console.warn("Sincronización silenciosa en modo local:", err);
+          console.error("Error guardando en Supabase:", err);
+          showToast("Error de nube: " + (err.message || "Verifique configuración"), false);
         }
       }
 
-      if (progressBar) progressBar.style.width = '80%';
-      if (progressPct) progressPct.innerText = '80%';
+      // MODO 2: Respaldo local en el navegador si aún no se han pegado las claves de Supabase
+      let localUrl = docData.fileUrl || "";
+      if (pdfFile) {
+        if (progressBar) progressBar.style.width = '85%';
+        if (progressPct) progressPct.innerText = '85%';
+        localUrl = await new Promise((resolve) => {
+          if (pdfFile.size <= 3.5 * 1024 * 1024) {
+            const reader = new FileReader();
+            reader.onload = (e) => resolve(e.target.result);
+            reader.readAsDataURL(pdfFile);
+          } else {
+            resolve(URL.createObjectURL(pdfFile));
+          }
+        });
+      }
 
-      return await new Promise((resolve) => {
-        if (file.size <= 3.5 * 1024 * 1024) {
-          const reader = new FileReader();
-          reader.onload = function(e) {
-            if (progressBar) progressBar.style.width = '100%';
-            if (progressPct) progressPct.innerText = '100%';
-            resolve(e.target.result);
-          };
-          reader.readAsDataURL(file);
-        } else {
-          const blobUrl = URL.createObjectURL(file);
-          if (progressBar) progressBar.style.width = '100%';
-          if (progressPct) progressPct.innerText = '100%';
-          resolve(blobUrl);
+      if (progressBar) progressBar.style.width = '100%';
+      if (progressPct) progressPct.innerText = '100%';
+      return {
+        synced: false,
+        fileUrl: localUrl,
+        storagePath: docData.storagePath || ""
+      };
+    }
+
+    async function syncFromCloud(showNotification = false) {
+      const badge = document.getElementById('cloudSyncBadge');
+      if (!supabaseClient) {
+        if (badge) {
+          badge.innerHTML = '<i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-400"></i> Modo Local (Configure Supabase para nube)';
+          if (window.lucide) lucide.createIcons();
         }
-      });
+        if (showNotification) {
+          showToast("Modo local activo: pegue su URL y clave de Supabase en index.html para sincronizar en la nube.", false);
+        }
+        return;
+      }
+
+      try {
+        if (badge) {
+          badge.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 text-red-400 animate-spin"></i> Sincronizando catálogo...';
+          if (window.lucide) lucide.createIcons();
+        }
+
+        const { data: docsData, error: docsErr } = await supabaseClient
+          .from('documentos')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (!docsErr && Array.isArray(docsData)) {
+          catalog = docsData.map(r => ({
+            id: r.id,
+            codigo: r.codigo,
+            isbn: r.isbn || "",
+            doi: r.doi || "",
+            fileUrl: r.file_url || "",
+            storagePath: r.storage_path || "",
+            type: r.type,
+            career: r.career,
+            title: r.title,
+            author: r.author,
+            advisor: r.advisor || "",
+            year: r.year || 2026,
+            pages: r.pages || 0,
+            keywords: Array.isArray(r.keywords) ? r.keywords : [],
+            abstract: r.abstract || "",
+            views: r.views || 0,
+            downloads: r.downloads || 0
+          }));
+          saveCatalog();
+        }
+
+        const { data: usersData, error: usersErr } = await supabaseClient
+          .from('docentes')
+          .select('*');
+
+        if (!usersErr && Array.isArray(usersData)) {
+          registeredDocentes = usersData.map(u => ({
+            name: u.name,
+            email: u.email,
+            cedula: u.cedula,
+            role: 'docente'
+          }));
+          localStorage.setItem('istvl_docentes_users', JSON.stringify(registeredDocentes));
+        }
+
+        renderCatalog();
+        if (badge) {
+          badge.innerHTML = '<i data-lucide="cloud-check" class="w-3.5 h-3.5 text-emerald-400"></i> Sincronizado en la Nube';
+          if (window.lucide) lucide.createIcons();
+        }
+        if (showNotification) showToast("Catálogo sincronizado con la nube.");
+      } catch (err) {
+        console.warn("No se pudo sincronizar con Supabase:", err);
+        if (badge) {
+          badge.innerHTML = '<i data-lucide="cloud-off" class="w-3.5 h-3.5 text-amber-400"></i> Sin conexión a la nube';
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+    }
+
+    async function syncDocentesToCloud() {
+      if (!supabaseClient) return;
+      try {
+        await supabaseClient.from('docentes').delete().neq('email', '');
+        if (registeredDocentes.length > 0) {
+          await supabaseClient.from('docentes').insert(
+            registeredDocentes.map(u => ({
+              name: u.name,
+              email: u.email,
+              cedula: u.cedula
+            }))
+          );
+        }
+      } catch (e) {
+        console.warn("Error sincronizando docentes en Supabase:", e);
+      }
     }
 
     // Catálogo inicial vacío (0 trabajos de muestra)
@@ -1430,10 +1546,15 @@
 
       updateAuthUI();
       renderCatalog();
+      syncFromCloud(false);
     }
 
     function saveCatalog() {
-      localStorage.setItem('istvl_repository_data_v5', JSON.stringify(catalog));
+      try {
+        localStorage.setItem('istvl_repository_data_v5', JSON.stringify(catalog));
+      } catch (e) {
+        console.warn("Límite de almacenamiento local del navegador alcanzado:", e);
+      }
     }
 
     function showToast(message, isSuccess = true) {
@@ -1457,7 +1578,7 @@
       setTimeout(() => {
         toast.classList.add('hidden');
         toast.classList.remove('flex');
-      }, 3500);
+      }, 4500);
     }
 
     // USER MANUAL MODAL CONTROLS
@@ -1620,7 +1741,7 @@
       if (regErr) regErr.classList.add('hidden');
     }
 
-    function handleRegisterDocenteSubmit(e) {
+    async function handleRegisterDocenteSubmit(e) {
       e.preventDefault();
       const name = document.getElementById('regDocenteName').value.trim();
       const email = document.getElementById('regDocenteEmail').value.trim().toLowerCase();
@@ -1661,6 +1782,7 @@
 
       registeredDocentes.push(newDocente);
       localStorage.setItem('istvl_docentes_users', JSON.stringify(registeredDocentes));
+      await syncDocentesToCloud();
 
       currentUserRole = 'docente';
       currentUserName = name;
@@ -1746,12 +1868,27 @@
       document.getElementById('deleteDocTitlePrompt').innerText = `"${doc.title}"`;
 
       const confirmBtn = document.getElementById('confirmDeleteBtn');
-      confirmBtn.onclick = function() {
-        catalog = catalog.filter(d => d.id !== documentPendingDeleteId);
+      confirmBtn.onclick = async function() {
+        const targetId = documentPendingDeleteId;
+        const targetDoc = catalog.find(d => d.id === targetId);
+        catalog = catalog.filter(d => d.id !== targetId);
         saveCatalog();
         renderCatalog();
         closeDeleteModal();
-        showToast("Documento eliminado del repositorio.");
+
+        if (supabaseClient) {
+          try {
+            if (targetDoc && targetDoc.storagePath) {
+              await supabaseClient.storage.from(SUPABASE_CONFIG.bucketName).remove([targetDoc.storagePath]);
+            }
+            await supabaseClient.from('documentos').delete().eq('id', targetId);
+            showToast("Documento y archivo PDF eliminados de la nube.");
+          } catch (err) {
+            showToast("Documento eliminado localmente.");
+          }
+        } else {
+          showToast("Documento eliminado del repositorio.");
+        }
       };
 
       document.getElementById('deleteConfirmModal').classList.remove('hidden');
@@ -1783,6 +1920,7 @@
       document.getElementById('newIsbn').value = doc.isbn || '';
       document.getElementById('newDoi').value = doc.doi || '';
       document.getElementById('newFileUrl').value = doc.fileUrl || '';
+      document.getElementById('newStoragePath').value = doc.storagePath || '';
       document.getElementById('newDocType').value = doc.type;
       document.getElementById('newCareer').value = doc.career;
       document.getElementById('newTitle').value = doc.title;
@@ -1891,7 +2029,6 @@
       grid.innerHTML = docs.map(doc => {
         const badgeClass = getBadgeStyle(doc.type);
 
-        // Administrator Action Buttons ONLY
         const adminControls = currentUserRole === 'admin' ? `
           <div class="flex items-center gap-1 border-r border-slate-200 pr-2 mr-1">
             <button type="button" onclick="editDocument('${doc.id}')" title="Editar metadatos de esta obra" class="p-1.5 rounded-lg border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-blue-700 transition">
@@ -2027,6 +2164,9 @@
         doc.downloads = (doc.downloads || 0) + 1;
         saveCatalog();
         renderCatalog();
+        if (supabaseClient) {
+          supabaseClient.from('documentos').update({ downloads: doc.downloads }).eq('id', docId).then(() => {});
+        }
       }
     }
 
@@ -2041,6 +2181,9 @@
       doc.views = (doc.views || 0) + 1;
       saveCatalog();
       renderCatalog();
+      if (supabaseClient) {
+        supabaseClient.from('documentos').update({ views: doc.views }).eq('id', docId).then(() => {});
+      }
 
       document.getElementById('viewerTitle').innerText = doc.title;
       document.getElementById('viewerSubtitle').innerText = `${doc.author} • ${doc.career} (${doc.year})`;
@@ -2132,6 +2275,7 @@
       document.getElementById('submitDocBtn').innerHTML = '<i data-lucide="check-circle" class="w-4 h-4"></i> Publicar en Repositorio';
       document.getElementById('uploadForm').reset();
       document.getElementById('newFileUrl').value = '';
+      document.getElementById('newStoragePath').value = '';
       selectedLocalPdfFile = null;
       document.getElementById('selectedFileName').innerText = "Haga clic para explorar su PC y seleccionar el archivo PDF";
       document.getElementById('selectedFileSize').innerText = "Formato soportado: PDF institucional";
@@ -2164,7 +2308,7 @@
       const submitBtn = document.getElementById('submitDocBtn');
       const originalBtnHtml = submitBtn.innerHTML;
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Guardando...';
+      submitBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Guardando en la nube...';
       if (window.lucide) lucide.createIcons();
 
       try {
@@ -2186,61 +2330,49 @@
           return;
         }
 
-        let fileUrl = document.getElementById('newFileUrl').value.trim();
-        const targetFolderId = getTargetFolderIdByType(type);
-        if (selectedLocalPdfFile) {
-          fileUrl = await processSelectedFileSilently(selectedLocalPdfFile, { codigo, title, type, career });
-        }
+        const docId = editId || `istvl-${Date.now()}`;
+        const existingDoc = editId ? catalog.find(d => d.id === editId) : null;
+
+        const docPayload = {
+          id: docId,
+          codigo,
+          isbn,
+          doi,
+          fileUrl: document.getElementById('newFileUrl').value.trim(),
+          storagePath: document.getElementById('newStoragePath').value.trim(),
+          type,
+          career,
+          title,
+          author,
+          advisor,
+          year,
+          pages,
+          keywords,
+          abstract,
+          views: existingDoc ? (existingDoc.views || 1) : 1,
+          downloads: existingDoc ? (existingDoc.downloads || 0) : 0
+        };
+
+        const cloudResult = await saveDocumentToCloud(docPayload, selectedLocalPdfFile);
+        docPayload.fileUrl = cloudResult.fileUrl;
+        docPayload.storagePath = cloudResult.storagePath;
 
         if (editId) {
           const idx = catalog.findIndex(d => d.id === editId);
-          if (idx !== -1) {
-            catalog[idx] = {
-              ...catalog[idx],
-              codigo,
-              isbn,
-              doi,
-              fileUrl,
-              driveFolderId: targetFolderId,
-              type,
-              career,
-              title,
-              author,
-              advisor,
-              year,
-              pages,
-              keywords,
-              abstract
-            };
-            showToast("Documento actualizado correctamente.");
-          }
+          if (idx !== -1) catalog[idx] = docPayload;
         } else {
-          const newDoc = {
-            id: `istvl-${Date.now()}`,
-            codigo,
-            isbn,
-            doi,
-            fileUrl,
-            driveFolderId: targetFolderId,
-            type,
-            career,
-            title,
-            author,
-            advisor,
-            year,
-            pages,
-            keywords,
-            abstract,
-            views: 1,
-            downloads: 0
-          };
-          catalog.unshift(newDoc);
-          showToast("Documento publicado exitosamente en el repositorio.");
+          catalog.unshift(docPayload);
         }
 
         saveCatalog();
         renderCatalog();
         closeUploadModal();
+
+        if (cloudResult.synced) {
+          showToast("¡Documento guardado en la nube y visible para todos!");
+        } else {
+          showToast("Guardado localmente. Configure Supabase para publicar en la nube.", false);
+        }
       } finally {
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalBtnHtml;
@@ -2397,7 +2529,7 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    function handleAdminSaveUser(e) {
+    async function handleAdminSaveUser(e) {
       e.preventDefault();
       if (currentUserRole !== 'admin') return;
 
@@ -2441,6 +2573,7 @@
       }
 
       localStorage.setItem('istvl_docentes_users', JSON.stringify(registeredDocentes));
+      await syncDocentesToCloud();
       resetAdminUserForm();
       renderUsersTable();
     }
@@ -2462,13 +2595,14 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    function deleteAdminUser(index) {
+    async function deleteAdminUser(index) {
       if (currentUserRole !== 'admin') return;
       const user = registeredDocentes[index];
       if (!user) return;
 
       registeredDocentes.splice(index, 1);
       localStorage.setItem('istvl_docentes_users', JSON.stringify(registeredDocentes));
+      await syncDocentesToCloud();
       if (parseInt(document.getElementById('editUserIndex').value, 10) === index) {
         resetAdminUserForm();
       }
