@@ -61,6 +61,27 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printableReportArea, #printableReportArea * {
+        visibility: visible;
+      }
+      #printableReportArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 15px !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased font-sans flex flex-col min-h-screen selection:bg-red-200">
@@ -80,7 +101,7 @@
         </a>
         <span class="text-slate-600">|</span>
         <span class="text-slate-400 text-[11px] flex items-center gap-1">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-red-400"></i> Sistema de Acceso Abierto
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-red-400"></i> Acceso Abierto (Estudiantes y Público)
         </span>
       </div>
     </div>
@@ -90,51 +111,69 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
         <!-- Logo & Title -->
         <div class="flex items-center space-x-3 cursor-pointer" onclick="resetFiltersAndHome()">
-          <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-red-600 to-rose-800 p-0.5 shadow-lg shadow-red-950/40 flex items-center justify-center">
-            <div class="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center">
-              <i data-lucide="graduation-cap" class="w-6 h-6 text-red-500"></i>
-            </div>
+          <div class="h-12 px-2.5 rounded-xl bg-white shadow-lg shadow-red-950/40 border border-red-500/40 flex items-center justify-center overflow-hidden flex-shrink-0">
+            <img 
+              src="https://istvicenteleon.edu.ec/wp-content/uploads/2023/05/logoVL-225x111-1.png" 
+              alt="Instituto Superior Tecnológico Vicente León" 
+              class="h-9 w-auto object-contain"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            >
+            <!-- Trazado SVG oficial idéntico al logo adjunto -->
+            <svg style="display:none;" viewBox="0 0 225 111" class="h-9 w-auto" xmlns="http://www.w3.org/2000/svg">
+              <!-- Escudo V azul marino -->
+              <path d="M8 20 L25 11 V72 L45 86 L65 72 V11 L82 20 V80 L45 105 L8 80 Z" fill="#003B73"/>
+              <!-- Emblema L rojo institucional -->
+              <path d="M29 10 L45 2 V63 L59 72 L45 81 L29 70 Z" fill="#B71C1C"/>
+              <!-- Texto Institucional -->
+              <text x="90" y="34" fill="#003B73" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="400" letter-spacing="0.2">INSTITUTO SUPERIOR</text>
+              <text x="90" y="56" fill="#003B73" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="600" letter-spacing="0.2">TECNOLÓGICO</text>
+              <text x="90" y="79" fill="#003B73" font-family="Inter, Arial, sans-serif" font-size="18.5" font-weight="800" letter-spacing="0.2">VICENTE LEÓN</text>
+            </svg>
           </div>
-          <div>
+          <div class="hidden md:block border-l border-slate-700 pl-3">
             <div class="flex items-center gap-1.5">
-              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white font-serif leading-none">
-                IST <span class="text-red-500">VICENTE LEÓN</span>
-              </h1>
+              <span class="text-sm font-bold tracking-tight text-white leading-none">
+                Repositorio Digital
+              </span>
               <span class="bg-red-500/20 text-red-300 border border-red-500/30 text-[10px] px-1.5 py-0.2 rounded font-sans uppercase font-bold tracking-wider">RID</span>
             </div>
-            <p class="text-[11px] text-slate-400 font-normal">Repositorio Institucional Digital Abierto</p>
+            <p class="text-[11px] text-slate-400 font-normal mt-0.5">Acceso Abierto Institucional</p>
           </div>
         </div>
 
         <!-- Action Buttons & User Profile Area -->
         <div class="flex items-center space-x-2 sm:space-x-3">
-          <button onclick="toggleStatsModal()" class="hidden md:inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+          <button type="button" onclick="openUserManualModal()" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium text-slate-200 bg-slate-800/90 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+            <i data-lucide="help-circle" class="w-4 h-4 mr-1.5 text-red-400"></i> <span class="hidden sm:inline">Manual de Usuario</span><span class="sm:hidden">Manual</span>
+          </button>
+
+          <button type="button" onclick="toggleStatsModal()" class="hidden md:inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
             <i data-lucide="bar-chart-2" class="w-4 h-4 mr-1.5 text-red-400"></i> Métricas
           </button>
 
-          <!-- Guest State: Free Public Access + Admin Login Button -->
+          <!-- Guest State: Free Public Access + Staff Login Button -->
           <div id="authGuestSection" class="flex items-center space-x-2">
-            <button onclick="openAuthModal()" class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 shadow-sm transition">
-              <i data-lucide="lock" class="w-3.5 h-3.5 mr-1.5 text-red-400"></i> Acceso Administrador
+            <button type="button" onclick="openAuthModal()" class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-red-600 hover:bg-red-500 shadow-sm shadow-red-600/30 transition cursor-pointer">
+              <i data-lucide="lock" class="w-3.5 h-3.5 mr-1.5"></i> Acceso Personal
             </button>
           </div>
 
-          <!-- Authenticated Administrator State -->
+          <!-- Authenticated Staff State (Admin or Docente) -->
           <div id="authUserSection" class="hidden flex items-center space-x-2 sm:space-x-3">
-            <button onclick="openUploadModal()" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 shadow-md shadow-red-600/30 transition-all transform active:scale-95">
-              <i data-lucide="plus-circle" class="w-4 h-4 mr-1.5"></i> Agregar Documento
+            <button type="button" onclick="openUploadModal()" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 shadow-md shadow-red-600/30 transition-all transform active:scale-95">
+              <i data-lucide="plus-circle" class="w-4 h-4 mr-1.5"></i> Subir Documento
             </button>
 
-            <!-- Admin Badge -->
+            <!-- Role Badge -->
             <div class="flex items-center bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1 gap-2">
-              <div class="w-7 h-7 rounded-lg bg-red-600/20 text-red-400 border border-red-500/30 flex items-center justify-center font-bold text-xs">
+              <div id="userRoleAvatar" class="w-7 h-7 rounded-lg bg-red-600/20 text-red-400 border border-red-500/30 flex items-center justify-center font-bold text-xs">
                 <i data-lucide="shield-check" class="w-4 h-4"></i>
               </div>
               <div class="text-left hidden sm:block">
-                <p class="text-[11px] font-bold text-white">Administrador</p>
-                <span class="text-[9px] px-1.5 py-0.2 rounded font-semibold uppercase tracking-wider bg-red-600/30 text-red-300 border border-red-500/40 inline-block">Modo Edición</span>
+                <p id="userRoleTitle" class="text-[11px] font-bold text-white">Administrador</p>
+                <span id="userRoleBadge" class="text-[9px] px-1.5 py-0.2 rounded font-semibold uppercase tracking-wider bg-red-600/30 text-red-300 border border-red-500/40 inline-block">Control Total</span>
               </div>
-              <button onclick="handleLogout()" title="Cerrar Sesión de Administrador" class="text-slate-400 hover:text-red-400 p-1 transition ml-1">
+              <button type="button" onclick="handleLogout()" title="Cerrar Sesión" class="text-slate-400 hover:text-red-400 p-1 transition ml-1">
                 <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -144,19 +183,22 @@
     </nav>
   </header>
 
-  <!-- ================= ADMIN CONTROL BAR ================= -->
+  <!-- ================= STAFF CONTROL BAR ================= -->
   <div id="adminTopBar" class="hidden bg-gradient-to-r from-red-950 via-slate-900 to-red-950 text-white text-xs py-2 px-4 border-b border-red-800/50">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="flex h-2 w-2 rounded-full bg-red-500 animate-pulse"></span>
-        <span class="font-bold text-red-300">Panel de Control Activo:</span>
-        <span class="text-slate-300 hidden sm:inline">Gestión de documentos, enlaces de Google Drive y respaldos.</span>
+        <span id="topBarPulse" class="flex h-2 w-2 rounded-full bg-red-500 animate-pulse"></span>
+        <span id="topBarTitle" class="font-bold text-red-300">Panel de Control Activo:</span>
+        <span id="topBarDesc" class="text-slate-300 hidden sm:inline">Gestión de documentos y respaldos.</span>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="openUploadModal()" class="px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white font-semibold flex items-center gap-1 shadow-sm transition">
-          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nuevo Documento
+        <button type="button" id="topBarUsersBtn" onclick="openUsersModal()" class="hidden px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-semibold flex items-center gap-1 shadow-sm transition">
+          <i data-lucide="users" class="w-3.5 h-3.5 text-red-400"></i> Gestión de Usuarios
         </button>
-        <button onclick="exportDataJson()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1 font-medium transition">
+        <button type="button" id="topBarReportsBtn" onclick="openReportsModal()" class="hidden px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white font-semibold flex items-center gap-1 shadow-sm transition">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> Reportes e Impresión
+        </button>
+        <button type="button" id="topBarBackupBtn" onclick="exportDataJson()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1 font-medium transition">
           <i data-lucide="download" class="w-3.5 h-3.5 text-red-400"></i> Respaldar BD
         </button>
       </div>
@@ -170,16 +212,16 @@
     <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-red-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
     <div class="max-w-4xl mx-auto text-center relative z-10">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-red-300 text-xs font-medium mb-4 backdrop-blur-sm">
+      <div class="inline-flex flex-wrap items-center justify-center gap-2 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-red-300 text-xs font-medium mb-4 backdrop-blur-sm">
         <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-        <span>Acceso Abierto a la Producción Académica y Tecnológica</span>
+        <span>Consulta Libre para Estudiantes y Público General (Sin Registro)</span>
       </div>
       
       <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-3">
-         Guías Académicas, Proyectos Integradores 
+        Guías Académicas, Proyectos, Libros y Tesis
       </h2>
       <p class="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto mb-8 font-light">
-        Consulte, lea en línea o descargue de forma libre y gratuita los trabajos de titulación, proyectos integradores y guías de estudio del IST Vicente León.
+        Estudiantes y ciudadanía pueden consultar, leer en línea o descargar de forma inmediata y gratuita toda la producción académica del IST Vicente León sin necesidad de crear cuenta.
       </p>
 
       <!-- Search Box -->
@@ -192,11 +234,12 @@
             <input 
               type="text" 
               id="searchInput" 
-              placeholder="Buscar por título, autor, palabras clave, tutor o carrera..." 
+              placeholder="Buscar por título, autor, código (ISTVL-ADM-2026-GA-001), ISBN, DOI o carrera..." 
               class="w-full pl-11 pr-4 py-3 bg-white text-slate-900 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500 placeholder-slate-400 shadow-inner"
               oninput="handleSearch()"
             >
             <button 
+              type="button"
               id="clearSearchBtn" 
               onclick="clearSearch()" 
               class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
@@ -204,6 +247,7 @@
             </button>
           </div>
           <button 
+            type="button"
             onclick="handleSearch()" 
             class="w-full sm:w-auto px-6 py-3 bg-red-600 hover:bg-red-500 text-white font-semibold text-sm rounded-xl transition shadow-lg shadow-red-600/40 flex items-center justify-center gap-2">
             <span>Buscar</span>
@@ -214,15 +258,15 @@
 
       <!-- Quick career pills -->
       <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-300">
-        <span class="text-slate-400 font-medium mr-1">Carreras oficiales:</span>
-        <button onclick="setQuickCareer('Desarrollo de Software')" class="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-red-600/30 hover:border-red-400 border border-slate-700 transition">💻 Software</button>
-        <button onclick="setQuickCareer('Administración Financiera')" class="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-red-600/30 hover:border-red-400 border border-slate-700 transition">📈 Admin. Financiera</button>
-        <button onclick="setQuickCareer('Contabilidad y Asesoría Tributaria')" class="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-red-600/30 hover:border-red-400 border border-slate-700 transition">📊 Contabilidad</button>
-        <button onclick="setQuickCareer('Gastronomía')" class="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-red-600/30 hover:border-red-400 border border-slate-700 transition">🍳 Gastronomía</button>
-        <button onclick="setQuickCareer('Diseño Gráfico y Multimedia')" class="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-red-600/30 hover:border-red-400 border border-slate-700 transition">🎨 Diseño Gráfico</button>
-        <button onclick="setQuickCareer('Marketing Digital y Gestión de Negocios')" class="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-red-600/30 hover:border-red-400 border border-slate-700 transition">🎯 Marketing Digital</button>
-        <button onclick="setQuickCareer('Seguridad e Higiene del Trabajo')" class="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-red-600/30 hover:border-red-400 border border-slate-700 transition">🦺 Seguridad e Higiene</button>
-        <button onclick="setQuickCareer('Control de Incendios y Operaciones de Rescate')" class="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-red-600/30 hover:border-red-400 border border-slate-700 transition">🚒 Bomberos / Rescate</button>
+        <span class="text-slate-400 font-medium mr-1">Carreras:</span>
+        <button type="button" onclick="setQuickCareer('Desarrollo de Software')" class="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-red-600/30 hover:border-red-400 border border-slate-700 transition">💻 Software</button>
+        <button type="button" onclick="setQuickCareer('Administración Financiera')" class="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-red-600/30 hover:border-red-400 border border-slate-700 transition">📈 Admin. Financiera</button>
+        <button type="button" onclick="setQuickCareer('Contabilidad y Asesoría Tributaria')" class="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-red-600/30 hover:border-red-400 border border-slate-700 transition">📊 Contabilidad</button>
+        <button type="button" onclick="setQuickCareer('Gastronomía')" class="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-red-600/30 hover:border-red-400 border border-slate-700 transition">🍳 Gastronomía</button>
+        <button type="button" onclick="setQuickCareer('Diseño Gráfico y Multimedia')" class="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-red-600/30 hover:border-red-400 border border-slate-700 transition">🎨 Diseño Gráfico</button>
+        <button type="button" onclick="setQuickCareer('Marketing Digital y Gestión de Negocios')" class="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-red-600/30 hover:border-red-400 border border-slate-700 transition">🎯 Marketing Digital</button>
+        <button type="button" onclick="setQuickCareer('Seguridad e Higiene del Trabajo')" class="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-red-600/30 hover:border-red-400 border border-slate-700 transition">🦺 Seguridad e Higiene</button>
+        <button type="button" onclick="setQuickCareer('Control de Incendios y Operaciones de Rescate')" class="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-red-600/30 hover:border-red-400 border border-slate-700 transition">🚒 Bomberos / Rescate</button>
       </div>
     </div>
   </section>
@@ -238,7 +282,7 @@
             <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
               <i data-lucide="sliders-horizontal" class="w-4 h-4 text-red-600"></i> Filtros de Búsqueda
             </h3>
-            <button onclick="resetFilters()" class="text-xs text-red-600 hover:text-red-800 font-medium">
+            <button type="button" onclick="resetFilters()" class="text-xs text-red-600 hover:text-red-800 font-medium">
               Limpiar
             </button>
           </div>
@@ -252,20 +296,20 @@
                 Todos los tipos
               </label>
               <label class="flex items-center text-xs text-slate-700 hover:text-red-700 cursor-pointer">
-                <input type="radio" name="docType" value="Tesis de Grado" onchange="handleFiltersChange()" class="text-red-600 focus:ring-red-500 mr-2 rounded">
-                🎓 Tesis de Grado
-              </label>
-              <label class="flex items-center text-xs text-slate-700 hover:text-red-700 cursor-pointer">
-                <input type="radio" name="docType" value="Libro Digital" onchange="handleFiltersChange()" class="text-red-600 focus:ring-red-500 mr-2 rounded">
-                📚 Libros Digitales
+                <input type="radio" name="docType" value="Guía Académica" onchange="handleFiltersChange()" class="text-red-600 focus:ring-red-500 mr-2 rounded">
+                📑 Guías Académicas
               </label>
               <label class="flex items-center text-xs text-slate-700 hover:text-red-700 cursor-pointer">
                 <input type="radio" name="docType" value="Proyecto Integrador" onchange="handleFiltersChange()" class="text-red-600 focus:ring-red-500 mr-2 rounded">
                 🛠️ Proyectos Integradores
               </label>
               <label class="flex items-center text-xs text-slate-700 hover:text-red-700 cursor-pointer">
-                <input type="radio" name="docType" value="Guía Académica" onchange="handleFiltersChange()" class="text-red-600 focus:ring-red-500 mr-2 rounded">
-                📑 Guías Académicas
+                <input type="radio" name="docType" value="Libro Digital" onchange="handleFiltersChange()" class="text-red-600 focus:ring-red-500 mr-2 rounded">
+                📚 Libros Digitales
+              </label>
+              <label class="flex items-center text-xs text-slate-700 hover:text-red-700 cursor-pointer">
+                <input type="radio" name="docType" value="Tesis de Grado" onchange="handleFiltersChange()" class="text-red-600 focus:ring-red-500 mr-2 rounded">
+                🎓 Tesis de Grado
               </label>
             </div>
           </div>
@@ -314,15 +358,18 @@
           </div>
         </div>
 
-        <!-- Institutional Info Badge -->
-        <div class="bg-gradient-to-br from-slate-900 to-istvl-navy rounded-2xl p-4 text-white text-xs border border-slate-700/60 shadow-sm">
-          <div class="flex items-center gap-2 mb-2 text-red-400 font-semibold">
-            <i data-lucide="shield-check" class="w-4 h-4"></i>
-            <span>Licenciamiento Abierto ISTVL</span>
+        <!-- Institutional Info & Quick Manual Box -->
+        <div class="bg-gradient-to-br from-slate-900 to-istvl-navy rounded-2xl p-4 text-white text-xs border border-slate-700/60 shadow-sm space-y-3">
+          <div class="flex items-center gap-2 text-red-400 font-semibold">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>Acceso Abierto Estudiantes y Público</span>
           </div>
           <p class="text-slate-300 leading-relaxed text-[11px]">
-            Los documentos contenidos en este repositorio están bajo licencia <span class="text-white font-medium">Creative Commons Atribución-NoComercial 4.0</span>. Se permite su consulta y citación libre para fines académicos e investigativos.
+            Los estudiantes y el público general <strong>no requieren crear cuenta</strong> para buscar, leer en línea, descargar PDFs ni generar citas académicas bajo licencia <span class="text-white font-medium">Creative Commons 4.0</span>.
           </p>
+          <button type="button" onclick="openUserManualModal()" class="w-full py-2 px-3 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-200 font-semibold text-[11px] flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="book-open-check" class="w-3.5 h-3.5 text-red-400"></i> Ver Guía de Uso Completa
+          </button>
         </div>
       </aside>
 
@@ -334,13 +381,16 @@
             <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
               <span id="resultsCount">0</span> publicaciones encontradas
             </h2>
-            <p id="activeFilterSummary" class="text-xs text-slate-500">Mostrando catálogo libre y abierto</p>
+            <p id="activeFilterSummary" class="text-xs text-slate-500">Acceso libre para estudiantes, docentes y público general</p>
           </div>
           <div class="flex items-center gap-2 text-xs">
-            <button onclick="exportDataJson()" title="Descargar respaldo del catálogo en JSON" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 flex items-center gap-1 font-medium shadow-sm transition">
+            <button type="button" onclick="openUserManualModal()" class="px-2.5 py-1 rounded-lg border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-700 flex items-center gap-1 font-medium shadow-sm transition">
+              <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> Ayuda / Manual
+            </button>
+            <button type="button" onclick="exportDataJson()" title="Descargar respaldo del catálogo en JSON" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 flex items-center gap-1 font-medium shadow-sm transition">
               <i data-lucide="download" class="w-3.5 h-3.5 text-red-600"></i> Respaldar Catálogo
             </button>
-            <button id="importAdminBtn" onclick="triggerImport()" title="Cargar catálogo JSON (Administrador)" class="hidden px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 items-center gap-1 font-medium shadow-sm transition">
+            <button type="button" id="importAdminBtn" onclick="triggerImport()" title="Cargar catálogo JSON (Administrador)" class="hidden px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 items-center gap-1 font-medium shadow-sm transition">
               <i data-lucide="upload" class="w-3.5 h-3.5 text-red-600"></i> Restaurar BD
             </button>
             <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importDataJson(event)">
@@ -356,10 +406,10 @@
             <i data-lucide="folder-search" class="w-8 h-8"></i>
           </div>
           <h3 class="text-base font-bold text-slate-800">No se encontraron documentos</h3>
-          <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-            No hay publicaciones que coincidan con los filtros aplicados. Intente con términos más generales o limpie los filtros.
+          <p id="noResultsMessage" class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+            El repositorio aún no tiene publicaciones cargadas. Los estudiantes y público general podrán consultarlos libremente apenas el personal docente o administrador suba los documentos.
           </p>
-          <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-semibold hover:bg-red-500 transition">
+          <button type="button" id="noResultsResetBtn" onclick="resetFilters()" class="hidden mt-4 px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-semibold hover:bg-red-500 transition">
             Ver todos los documentos
           </button>
         </div>
@@ -367,6 +417,173 @@
 
     </div>
   </main>
+
+  <!-- ================= MODAL: USER MANUAL (PUBLIC, STUDENTS & STAFF) ================= -->
+  <div id="userManualModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 my-6 flex flex-col max-h-[90vh]">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white rounded-t-2xl">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="book-open-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base font-serif">Manual de Usuario del Repositorio Digital</h3>
+            <p class="text-[11px] text-slate-300">Instituto Superior Tecnológico Vicente León • Guía de Acceso y Uso</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeUserManualModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Manual Navigation Tabs -->
+      <div class="px-6 pt-3 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-2 text-xs font-semibold">
+        <button type="button" onclick="switchManualTab('estudiantes')" id="manualTab-estudiantes" class="py-2 px-3 border-b-2 border-red-600 text-red-600 flex items-center gap-1.5">
+          <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> 1. Estudiantes y Público General
+        </button>
+        <button type="button" onclick="switchManualTab('docentes')" id="manualTab-docentes" class="py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <i data-lucide="book-user" class="w-3.5 h-3.5"></i> 2. Personal Docente
+        </button>
+        <button type="button" onclick="switchManualTab('admin')" id="manualTab-admin" class="py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> 3. Administración (Biblioteca)
+        </button>
+      </div>
+
+      <!-- Manual Body -->
+      <div class="p-6 overflow-y-auto space-y-5 text-xs text-slate-700 leading-relaxed">
+        
+        <!-- TAB 1: ESTUDIANTES Y PÚBLICO GENERAL -->
+        <div id="manualContent-estudiantes" class="space-y-4">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5">
+              <i data-lucide="unlock" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-emerald-900 text-sm">Acceso 100% Libre — No Requiere Cuenta ni Contraseña</h4>
+              <p class="text-emerald-800 mt-1">
+                Los <strong>estudiantes del IST Vicente León</strong> y el <strong>público general</strong> pueden ingresar directamente al portal y consultar toda la colección sin registrarse ni iniciar sesión.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <h5 class="font-bold text-slate-900 flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-red-600 text-white text-[10px] flex items-center justify-center font-bold">1</span>
+                Búsqueda Rápida y Filtros
+              </h5>
+              <p class="text-slate-600">
+                Utilice el buscador principal para encontrar obras por <strong>título, autor, código institucional, ISBN, DOI o palabras clave</strong>. También puede filtrar por carrera, año o tipo de documento (Guías Académicas, Proyectos, Libros y Tesis).
+              </p>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <h5 class="font-bold text-slate-900 flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-red-600 text-white text-[10px] flex items-center justify-center font-bold">2</span>
+                Lectura en Línea y Descarga PDF
+              </h5>
+              <p class="text-slate-600">
+                Presione <strong>"Leer PDF"</strong> para abrir el documento dentro del visor integrado sin salir de la página, o haga clic en <strong>"Descargar"</strong> para guardar el archivo en su dispositivo.
+              </p>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5 sm:col-span-2">
+              <h5 class="font-bold text-slate-900 flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-red-600 text-white text-[10px] flex items-center justify-center font-bold">3</span>
+                Generador Automático de Citas Bibliográficas
+              </h5>
+              <p class="text-slate-600">
+                En cualquier publicación, pulse el botón <strong>"Citar"</strong> para obtener automáticamente la referencia formateada en normas <strong>APA (7ma edición), IEEE, Harvard o BibTeX</strong> y copiarla con un clic para sus trabajos académicos.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: PERSONAL DOCENTE -->
+        <div id="manualContent-docentes" class="hidden space-y-4">
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+            <h4 class="font-bold text-blue-900 text-sm mb-1">Registro Rápido e Ingreso de Docentes</h4>
+            <p class="text-blue-800">
+              El personal docente cuenta con acceso para publicar guías académicas, libros digitales, proyectos integradores y tesis de grado.
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <h5 class="font-bold text-slate-900 mb-1.5">Paso 1: Crear Cuenta Docente (Primera vez)</h5>
+              <ol class="list-decimal list-inside space-y-1 text-slate-600">
+                <li>Haga clic en el botón rojo <strong>"Acceso Personal"</strong> en la esquina superior derecha.</li>
+                <li>Seleccione la pestaña <strong>"Crear Cuenta Docente"</strong>.</li>
+                <li>Ingrese su <strong>Nombre y Apellido</strong>, su <strong>Correo Institucional</strong> (<code class="text-red-700">@istvicenteleon.edu.ec</code>) y su <strong>Número de Cédula (10 dígitos)</strong>.</li>
+                <li>Su número de cédula quedará guardado automáticamente como su contraseña de acceso.</li>
+              </ol>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <h5 class="font-bold text-slate-900 mb-1.5">Paso 2: Publicar Documentos y Codificación Oficial</h5>
+              <p class="text-slate-600 mb-2">
+                Al iniciar sesión, pulse <strong>"Subir Documento"</strong> y complete los metadatos. El campo <strong>Código</strong> es obligatorio y sigue la estructura institucional:
+              </p>
+              <div class="bg-slate-900 text-white p-3 rounded-lg font-mono text-[11px]">
+                Ejemplo: <span class="text-red-400 font-bold">ISTVL-ADM-2026-GA-001</span><br>
+                <span class="text-slate-400">• ISTVL: Instituto | ADM: Siglas Carrera | 2026: Año | GA: Guía Académica | 001: Secuencial</span>
+              </div>
+              <p class="text-slate-500 mt-2 text-[11px]">
+                * Nota: Por seguridad institucional, los docentes pueden subir obras nuevas, pero solo Administración puede editar o eliminar registros ya publicados.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: ADMINISTRACIÓN -->
+        <div id="manualContent-admin" class="hidden space-y-4">
+          <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+            <h4 class="font-bold text-red-900 text-sm mb-1">Panel de Control de Biblioteca / Administración</h4>
+            <p class="text-red-800">
+              Reservado exclusivamente para la Dirección de Biblioteca del IST Vicente León mediante credenciales institucionales maestras.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <h5 class="font-bold text-slate-900 mb-1">Edición y Eliminación de Obras</h5>
+              <p class="text-slate-600">
+                Al iniciar sesión como Administrador, cada tarjeta del catálogo habilita los iconos de <strong>Editar (lápiz azul)</strong> y <strong>Eliminar (papelera roja)</strong>.
+              </p>
+            </div>
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <h5 class="font-bold text-slate-900 mb-1">Gestión de Usuarios Docentes</h5>
+              <p class="text-slate-600">
+                Desde la barra superior puede crear, modificar, restablecer claves (cédula) o dar de baja cuentas de docentes.
+              </p>
+            </div>
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <h5 class="font-bold text-slate-900 mb-1">Reportes Oficiales Imprimibles</h5>
+              <p class="text-slate-600">
+                Genere reportes filtrados por carrera, tipo y año listos para imprimir o guardar en PDF con encabezado y firmas institucionales.
+              </p>
+            </div>
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <h5 class="font-bold text-slate-900 mb-1">Respaldos y Restauración JSON</h5>
+              <p class="text-slate-600">
+                Exporte copias de seguridad completas de la base de datos bibliográfica o restaure respaldos previos en un clic.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex items-center justify-between">
+        <span class="text-[11px] text-slate-500">Soporte técnico: <strong>biblioteca@istvicenteleon.edu.ec</strong></span>
+        <button type="button" onclick="closeUserManualModal()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold transition">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ================= MODAL: PDF VIEWER ================= -->
   <div id="pdfViewerModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4">
@@ -383,9 +600,9 @@
         </div>
         <div class="flex items-center space-x-2 flex-shrink-0">
           <a id="viewerDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-medium flex items-center gap-1.5 transition">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Descargar PDF</span>
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Descargar / Abrir Archivo</span>
           </a>
-          <button onclick="closePdfViewer()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <button type="button" onclick="closePdfViewer()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
@@ -414,16 +631,16 @@
             <p class="text-[11px] text-slate-500">Copie el formato de cita académica estándar</p>
           </div>
         </div>
-        <button onclick="closeCitationModal()" class="text-slate-400 hover:text-slate-600">
+        <button type="button" onclick="closeCitationModal()" class="text-slate-400 hover:text-slate-600">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <div class="flex border-b border-slate-200 gap-2 mb-4 text-xs font-semibold">
-        <button onclick="switchCiteTab('apa')" id="tab-apa" class="py-2 px-3 border-b-2 border-red-600 text-red-600">APA (7ma ed.)</button>
-        <button onclick="switchCiteTab('ieee')" id="tab-ieee" class="py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700">IEEE</button>
-        <button onclick="switchCiteTab('harvard')" id="tab-harvard" class="py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700">Harvard</button>
-        <button onclick="switchCiteTab('bibtex')" id="tab-bibtex" class="py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700">BibTeX</button>
+        <button type="button" onclick="switchCiteTab('apa')" id="tab-apa" class="py-2 px-3 border-b-2 border-red-600 text-red-600">APA (7ma ed.)</button>
+        <button type="button" onclick="switchCiteTab('ieee')" id="tab-ieee" class="py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700">IEEE</button>
+        <button type="button" onclick="switchCiteTab('harvard')" id="tab-harvard" class="py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700">Harvard</button>
+        <button type="button" onclick="switchCiteTab('bibtex')" id="tab-bibtex" class="py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700">BibTeX</button>
       </div>
 
       <div class="relative bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-xs text-slate-800 leading-relaxed" id="citationBox">
@@ -435,10 +652,10 @@
           <i data-lucide="check" class="w-3.5 h-3.5"></i> ¡Copiado al portapapeles!
         </span>
         <div class="flex gap-2">
-          <button onclick="copyCitationText()" class="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-semibold hover:bg-red-700 flex items-center gap-1.5 shadow-sm transition">
+          <button type="button" onclick="copyCitationText()" class="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-semibold hover:bg-red-700 flex items-center gap-1.5 shadow-sm transition">
             <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Cita
           </button>
-          <button onclick="closeCitationModal()" class="px-3 py-2 bg-slate-100 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-200 transition">
+          <button type="button" onclick="closeCitationModal()" class="px-3 py-2 bg-slate-100 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-200 transition">
             Cerrar
           </button>
         </div>
@@ -446,7 +663,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL: CONFIRM DELETION & GOOGLE DRIVE TRASH HELPER ================= -->
+  <!-- ================= MODAL: CONFIRM DELETION ================= -->
   <div id="deleteConfirmModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 border border-slate-200">
       <div class="w-12 h-12 rounded-xl bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4">
@@ -454,24 +671,8 @@
       </div>
       <h3 class="text-base font-bold text-slate-900 text-center mb-1">¿Eliminar del Repositorio?</h3>
       <p id="deleteDocTitlePrompt" class="text-xs text-slate-600 text-center mb-4 line-clamp-2 font-medium"></p>
-      
-      <!-- Google Drive Notice Section -->
-      <div id="driveDeleteHelperBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 mb-4 text-xs">
-        <div class="flex items-start gap-2">
-          <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0"></i>
-          <div>
-            <p class="font-bold text-amber-900 mb-1">Archivo alojado en Google Drive</p>
-            <p class="text-amber-800 text-[11px] leading-relaxed">
-              El registro se borrará de esta web, pero por seguridad de Google, el archivo PDF permanecerá en tu carpeta en la nube a menos que lo envíes a la papelera.
-            </p>
-            <a id="openDriveFileBtn" href="#" target="_blank" rel="noopener noreferrer" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-[11px] shadow-sm transition">
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir y Borrar en Google Drive
-            </a>
-          </div>
-        </div>
-      </div>
 
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
         <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl font-medium text-xs hover:bg-slate-200 transition">
           Cancelar
         </button>
@@ -482,7 +683,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL: UPLOAD / DEPOSIT WITH GOOGLE DRIVE SUPPORT ================= -->
+  <!-- ================= MODAL: UPLOAD / DEPOSIT DOCUMENT ================= -->
   <div id="uploadModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl p-6 border border-slate-200 my-8">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
@@ -491,11 +692,11 @@
             <i data-lucide="file-cog" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="font-bold text-slate-900 text-base" id="uploadModalTitle">Gestión de Documento</h3>
-            <p class="text-[11px] text-slate-500">Panel Exclusivo de Administración IST Vicente León</p>
+            <h3 class="font-bold text-slate-900 text-base" id="uploadModalTitle">Publicar Documento Académico (Perfil Docente)</h3>
+            <p class="text-[11px] text-slate-500">Repositorio Institucional IST Vicente León</p>
           </div>
         </div>
-        <button onclick="closeUploadModal()" class="text-slate-400 hover:text-slate-600">
+        <button type="button" onclick="closeUploadModal()" class="text-slate-400 hover:text-slate-600">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -503,57 +704,56 @@
       <form id="uploadForm" onsubmit="handleUploadSubmit(event)" class="space-y-4 text-xs">
         <input type="hidden" id="editDocId" value="">
 
-        <!-- File Storage Method Selector (Google Drive vs Local File) -->
-        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-          <label class="block font-semibold text-slate-800 mb-2">Origen del Archivo PDF:</label>
-          <div class="flex items-center gap-4 mb-3">
-            <label class="flex items-center gap-1.5 cursor-pointer text-slate-700 font-medium">
-              <input type="radio" name="pdfSourceType" value="drive" checked onchange="togglePdfSourceMode()" class="text-red-600 focus:ring-red-500">
-              <span class="flex items-center gap-1"><i data-lucide="cloud" class="w-3.5 h-3.5 text-blue-600"></i> Enlace de Google Drive (Recomendado - 15GB gratis)</span>
-            </label>
-            <label class="flex items-center gap-1.5 cursor-pointer text-slate-700 font-medium">
-              <input type="radio" name="pdfSourceType" value="local" onchange="togglePdfSourceMode()" class="text-red-600 focus:ring-red-500">
-              <span class="flex items-center gap-1"><i data-lucide="upload" class="w-3.5 h-3.5 text-slate-600"></i> Subir archivo local</span>
-            </label>
+        <!-- Identificadores: Código (Obligatorio), ISBN, DOI -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div>
+            <label class="block font-semibold text-slate-800 mb-1">Código <span class="text-red-600">*</span></label>
+            <input type="text" id="newCodigo" required placeholder="Ej: ISTVL-ADM-2026-GA-001" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">ISBN</label>
+            <input type="text" id="newIsbn" placeholder="Ej: 978-9942-00-000-0" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">DOI</label>
+            <input type="text" id="newDoi" placeholder="Ej: 10.5281/zenodo.00000" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Archivo PDF desde el PC (Explorador nativo) -->
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+          <label class="block font-semibold text-slate-800">Archivo Digital del Documento (PDF) <span class="text-slate-400 font-normal">(Opcional)</span></label>
+          
+          <div id="dropZoneArea" onclick="document.getElementById('newPdfFile').click()" class="border-2 border-dashed border-slate-300 hover:border-red-500 bg-white rounded-xl p-4 text-center cursor-pointer transition group">
+            <input type="file" id="newPdfFile" accept="application/pdf,.pdf" class="hidden" onchange="handlePdfFileSelected(event)">
+            <div class="w-10 h-10 rounded-full bg-red-50 text-red-600 group-hover:bg-red-100 flex items-center justify-center mx-auto mb-2 transition">
+              <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+            </div>
+            <p id="selectedFileName" class="text-xs font-semibold text-slate-700">Haga clic para explorar su PC y seleccionar el archivo PDF</p>
+            <p id="selectedFileSize" class="text-[11px] text-slate-400 mt-0.5">Formato soportado: PDF institucional</p>
           </div>
 
-          <!-- Mode A: Google Drive Link (Automatic Parser) -->
-          <div id="driveInputSection" class="space-y-1.5">
-            <div class="relative">
-              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                <i data-lucide="link" class="w-4 h-4 text-blue-500"></i>
-              </div>
-              <input 
-                type="url" 
-                id="googleDriveUrlInput" 
-                placeholder="Pegue aquí el enlace compartido de Google Drive (ej: https://drive.google.com/file/d/...)" 
-                class="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-300 rounded-lg text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none"
-              >
+          <div id="uploadProgressWrapper" class="hidden space-y-1 pt-1">
+            <div class="flex justify-between text-[11px] font-medium text-slate-600">
+              <span id="uploadProgressLabel">Guardando documento en el repositorio...</span>
+              <span id="uploadProgressPct">0%</span>
             </div>
-            <p class="text-[10px] text-slate-500 flex items-center gap-1">
-              <i data-lucide="info" class="w-3 h-3 text-red-500"></i> Recuerde que el archivo en Google Drive debe tener permiso: <strong>"Cualquier persona con el enlace puede ver"</strong>. El sistema lo convertirá a visualización y descarga directa automáticamente.
-            </p>
+            <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+              <div id="uploadProgressBar" class="bg-red-600 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
           </div>
 
-          <!-- Mode B: Local File -->
-          <div id="localInputSection" class="hidden">
-            <div class="border-2 border-dashed border-slate-300 hover:border-red-500 rounded-xl p-4 text-center cursor-pointer transition bg-white hover:bg-red-50/40" onclick="document.getElementById('docFile').click()">
-              <input type="file" id="docFile" accept="application/pdf" class="hidden" onchange="handleFileSelected(this)">
-              <i data-lucide="file-up" class="w-7 h-7 text-red-600 mx-auto mb-1"></i>
-              <p class="font-semibold text-slate-700" id="fileUploadPrompt">Seleccione o arrastre el archivo PDF</p>
-              <p class="text-[10px] text-slate-400 mt-0.5">Para archivos individuales de hasta 20 MB</p>
-            </div>
-          </div>
+          <input type="hidden" id="newFileUrl" value="">
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Tipo de Publicación *</label>
             <select id="newDocType" required class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+              <option value="Guía Académica">📑 Guía Académica</option>
               <option value="Tesis de Grado">🎓 Tesis de Grado</option>
               <option value="Libro Digital">📚 Libro Digital</option>
               <option value="Proyecto Integrador">🛠️ Proyecto Integrador</option>
-              <option value="Guía Académica">📑 Guía Académica</option>
             </select>
           </div>
           <div>
@@ -574,102 +774,339 @@
         </div>
 
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Título Completo del Documento *</label>
-          <input type="text" id="newTitle" required placeholder="Ej: Guía Práctica de Laboratorio de Programación en Python..." class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+          <label class="block font-semibold text-slate-700 mb-1">Título Completo de la Obra / Guía *</label>
+          <input type="text" id="newTitle" required placeholder="Ej: Guía Académica de Desarrollo de Aplicaciones Web..." class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Autor(es) *</label>
-            <input type="text" id="newAuthor" required placeholder="Apellidos, Nombres (Ej: Viteri, Marco)" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+            <label class="block font-semibold text-slate-700 mb-1">Autor(es) (Apellidos, Nombres) *</label>
+            <input type="text" id="newAuthor" required placeholder="Ej: Pérez Gómez, Juan Carlos" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Tutor / Asesor Académico</label>
-            <input type="text" id="newAdvisor" placeholder="Ej: Ing. Marco Viteri, Mgs." class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+            <label class="block font-semibold text-slate-700 mb-1">Director / Tutor / Coordinador</label>
+            <input type="text" id="newAdvisor" placeholder="Ej: Ing. María Fernanda López, Mgs." class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Año de Publicación *</label>
-            <input type="number" id="newYear" min="2000" max="2030" value="2026" required class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+            <label class="block font-semibold text-slate-700 mb-1">Año *</label>
+            <input type="number" id="newYear" required min="2000" max="2030" value="2026" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Número de Páginas</label>
-            <input type="number" id="newPages" min="1" value="65" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+            <label class="block font-semibold text-slate-700 mb-1">N° Páginas</label>
+            <input type="number" id="newPages" min="1" value="85" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Código / DOI / ISBN</label>
-            <input type="text" id="newDoi" placeholder="Ej: ISTVL-2026-GA-001" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+            <label class="block font-semibold text-slate-700 mb-1">Palabras Clave (separadas por coma)</label>
+            <input type="text" id="newKeywords" placeholder="Software, Guía, ISTVL, Cotopaxi" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
           </div>
-        </div>
-
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Palabras Clave (separadas por comas) *</label>
-          <input type="text" id="newKeywords" required placeholder="Ej: Guía Práctica, Algoritmos, ISTVL, Latacunga" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
         </div>
 
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Resumen / Abstract *</label>
-          <textarea id="newAbstract" rows="3" required placeholder="Sintetice el contenido, competencias a desarrollar y aplicaciones de la obra..." class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none"></textarea>
+          <textarea id="newAbstract" required rows="3" placeholder="Escriba una síntesis clara del contenido, objetivos y alcance de la publicación..." class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none"></textarea>
         </div>
 
-        <div class="flex items-center gap-2 pt-2 border-t border-slate-100 justify-end">
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
           <button type="button" onclick="closeUploadModal()" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl font-medium hover:bg-slate-200 transition">
             Cancelar
           </button>
           <button type="submit" id="submitDocBtn" class="px-5 py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl font-semibold shadow-md shadow-red-600/30 flex items-center gap-1.5 transition">
-            <i data-lucide="check-circle" class="w-4 h-4"></i> Guardar en Repositorio
+            <i data-lucide="check-circle" class="w-4 h-4"></i> Publicar en Repositorio
           </button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ================= MODAL: METRICS & STATS ================= -->
-  <div id="statsModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <!-- ================= MODAL: STATS & METRICS ================= -->
+  <div id="statsModal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl p-6 border border-slate-200">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-5">
         <div class="flex items-center gap-2">
-          <div class="w-9 h-9 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
-            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          <div class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center">
+            <i data-lucide="pie-chart" class="w-4 h-4"></i>
           </div>
           <div>
-            <h3 class="font-bold text-slate-800 text-base">Impacto y Estadísticas del Repositorio</h3>
-            <p class="text-[11px] text-slate-500">Métricas acumuladas del IST Vicente León</p>
+            <h3 class="font-bold text-slate-900 text-sm">Métricas del Repositorio Institucional</h3>
+            <p class="text-[11px] text-slate-500">Indicadores de producción académica y consultas</p>
           </div>
         </div>
-        <button onclick="toggleStatsModal()" class="text-slate-400 hover:text-slate-600">
+        <button type="button" onclick="toggleStatsModal()" class="text-slate-400 hover:text-slate-600">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
-          <span class="text-xs text-slate-500 block">Total Obras</span>
-          <span class="text-xl font-extrabold text-slate-900" id="statTotalDocs">0</span>
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-center">
+          <span class="block text-xl font-extrabold text-slate-900" id="statTotalDocs">0</span>
+          <span class="text-[11px] text-slate-500 font-medium">Documentos</span>
         </div>
-        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
-          <span class="text-xs text-slate-500 block">Tesis Registradas</span>
-          <span class="text-xl font-extrabold text-red-600" id="statTotalTheses">0</span>
+        <div class="bg-red-50/70 p-3.5 rounded-xl border border-red-100 text-center">
+          <span class="block text-xl font-extrabold text-red-600" id="statTotalTheses">0</span>
+          <span class="text-[11px] text-slate-500 font-medium">Tesis de Grado</span>
         </div>
-        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
-          <span class="text-xs text-slate-500 block">Descargas</span>
-          <span class="text-xl font-extrabold text-emerald-600" id="statTotalDownloads">0</span>
+        <div class="bg-rose-50/70 p-3.5 rounded-xl border border-rose-100 text-center">
+          <span class="block text-xl font-extrabold text-rose-700" id="statTotalDownloads">0</span>
+          <span class="text-[11px] text-slate-500 font-medium">Descargas</span>
         </div>
-        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
-          <span class="text-xs text-slate-500 block">Lecturas en Línea</span>
-          <span class="text-xl font-extrabold text-rose-600" id="statTotalViews">0</span>
+        <div class="bg-slate-100 p-3.5 rounded-xl border border-slate-200 text-center">
+          <span class="block text-xl font-extrabold text-slate-800" id="statTotalViews">0</span>
+          <span class="text-[11px] text-slate-500 font-medium">Lecturas</span>
         </div>
       </div>
 
-      <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">Distribución por Carrera Institucional</h4>
-      <div class="space-y-2.5 text-xs max-h-60 overflow-y-auto pr-1" id="statsCareerBars"></div>
+      <div class="space-y-3 text-xs">
+        <h4 class="font-bold text-slate-700 uppercase tracking-wider text-[11px]">Distribución por Carrera</h4>
+        <div id="statsCareerBars" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
+      </div>
 
-      <div class="mt-6 pt-4 border-t border-slate-100 flex justify-end">
-        <button onclick="toggleStatsModal()" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-semibold hover:bg-slate-800 transition">
-          Entendido
+      <div class="mt-6 text-right">
+        <button type="button" onclick="toggleStatsModal()" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-semibold hover:bg-slate-800">
+          Cerrar Métricas
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: INTERACTIVE PRINTABLE REPORTS (ADMIN) ================= -->
+  <div id="reportsModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-5xl rounded-2xl shadow-2xl border border-slate-200 my-4 flex flex-col max-h-[92vh]">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50 rounded-t-2xl no-print">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">Generador de Reportes Institucionales</h3>
+            <p class="text-[11px] text-slate-500">Filtre el inventario del repositorio y genere reportes listos para imprimir o guardar en PDF</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="printInstitutionalReport()" class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-semibold shadow-md shadow-red-600/30 flex items-center gap-1.5 transition">
+            <i data-lucide="printer" class="w-4 h-4"></i> Imprimir / Guardar PDF
+          </button>
+          <button type="button" onclick="closeReportsModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Report Filters -->
+      <div class="px-6 py-3 bg-white border-b border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs no-print">
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Filtrar por Carrera</label>
+          <select id="reportCareerFilter" onchange="renderReportTable()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+            <option value="ALL">Todas las carreras</option>
+            <option value="Desarrollo de Software">Desarrollo de Software</option>
+            <option value="Administración Financiera">Administración Financiera</option>
+            <option value="Contabilidad y Asesoría Tributaria">Contabilidad y Asesoría Tributaria</option>
+            <option value="Gastronomía">Gastronomía</option>
+            <option value="Diseño Gráfico y Multimedia">Diseño Gráfico y Multimedia</option>
+            <option value="Marketing Digital y Gestión de Negocios">Marketing Digital y Gestión de Negocios</option>
+            <option value="Seguridad e Higiene del Trabajo">Seguridad e Higiene del Trabajo</option>
+            <option value="Control de Incendios y Operaciones de Rescate">Control de Incendios y Operaciones de Rescate</option>
+            <option value="Administración de Infraestructura y Plataformas Tecnológicas">Administración de Infraestructura y Plataformas Tecnológicas</option>
+            <option value="Producción y Realización Audiovisual">Producción y Realización Audiovisual</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Tipo de Publicación</label>
+          <select id="reportTypeFilter" onchange="renderReportTable()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+            <option value="ALL">Todos los tipos</option>
+            <option value="Guía Académica">Guía Académica</option>
+            <option value="Tesis de Grado">Tesis de Grado</option>
+            <option value="Libro Digital">Libro Digital</option>
+            <option value="Proyecto Integrador">Proyecto Integrador</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Año</label>
+          <select id="reportYearFilter" onchange="renderReportTable()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+            <option value="ALL">Todos los años</option>
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+            <option value="2022">2022</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Incluir Columnas</label>
+          <select id="reportDetailMode" onchange="renderReportTable()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+            <option value="full">Completo (Código, ISBN/DOI, Métricas)</option>
+            <option value="compact">Compacto (Inventario Bibliográfico)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Printable Area -->
+      <div id="printableReportArea" class="p-6 overflow-y-auto flex-grow bg-white text-slate-900">
+        <!-- Institutional Print Header -->
+        <div class="flex items-center justify-between border-b-2 border-red-700 pb-4 mb-5">
+          <div class="flex items-center gap-3">
+            <div class="h-14 px-2 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden flex-shrink-0">
+              <img 
+                src="https://istvicenteleon.edu.ec/wp-content/uploads/2023/05/logoVL-225x111-1.png" 
+                alt="Instituto Superior Tecnológico Vicente León" 
+                class="h-11 w-auto object-contain"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+              >
+              <svg style="display:none;" viewBox="0 0 225 111" class="h-11 w-auto" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8 20 L25 11 V72 L45 86 L65 72 V11 L82 20 V80 L45 105 L8 80 Z" fill="#003B73"/>
+                <path d="M29 10 L45 2 V63 L59 72 L45 81 L29 70 Z" fill="#B71C1C"/>
+                <text x="90" y="34" fill="#003B73" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="400">INSTITUTO SUPERIOR</text>
+                <text x="90" y="56" fill="#003B73" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="600">TECNOLÓGICO</text>
+                <text x="90" y="79" fill="#003B73" font-family="Inter, Arial, sans-serif" font-size="18.5" font-weight="800">VICENTE LEÓN</text>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-base font-bold uppercase tracking-wide text-slate-900 font-serif">Instituto Superior Tecnológico Vicente León</h2>
+              <p class="text-xs font-semibold text-red-700">Repositorio Institucional Digital (RID) • Dirección de Biblioteca</p>
+              <p class="text-[11px] text-slate-500">Latacunga, Cotopaxi - Ecuador</p>
+            </div>
+          </div>
+          <div class="text-right text-[11px] text-slate-600">
+            <p class="font-bold text-slate-800 uppercase">Reporte Oficial de Inventario</p>
+            <p id="reportGeneratedDate">Fecha: --/--/----</p>
+            <p id="reportFilterSummaryText" class="text-red-700 font-medium">Filtro: General</p>
+          </div>
+        </div>
+
+        <!-- Summary KPIs -->
+        <div class="grid grid-cols-4 gap-3 mb-5">
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70">
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Documentos Listados</span>
+            <span id="repTotalCount" class="text-lg font-extrabold text-slate-900">0</span>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70">
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Con Archivo Digital</span>
+            <span id="repWithUrlCount" class="text-lg font-extrabold text-emerald-700">0</span>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70">
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Total Lecturas</span>
+            <span id="repTotalViews" class="text-lg font-extrabold text-red-700">0</span>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70">
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Total Descargas</span>
+            <span id="repTotalDownloads" class="text-lg font-extrabold text-slate-800">0</span>
+          </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="overflow-x-auto border border-slate-300 rounded-xl">
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead id="reportTableHead" class="bg-slate-900 text-white uppercase text-[10px]">
+            </thead>
+            <tbody id="reportTableBody" class="divide-y divide-slate-200">
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Signature Footer for Print -->
+        <div class="mt-10 pt-6 grid grid-cols-2 gap-8 text-center text-[11px] text-slate-600">
+          <div>
+            <div class="border-t border-slate-400 w-56 mx-auto pt-1.5 font-semibold text-slate-800">Responsable de Biblioteca ISTVL</div>
+            <p>Generado por: biblioteca@istvicenteleon.edu.ec</p>
+          </div>
+          <div>
+            <div class="border-t border-slate-400 w-56 mx-auto pt-1.5 font-semibold text-slate-800">Visto Bueno / Coordinación Académica</div>
+            <p>Instituto Superior Tecnológico Vicente León</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: USER MANAGEMENT (ADMIN ONLY) ================= -->
+  <div id="usersManagementModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-slate-200 my-6 flex flex-col max-h-[90vh]">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 rounded-t-2xl">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">Gestión de Usuarios Docentes</h3>
+            <p class="text-[11px] text-slate-500">Cree, edite, restablezca claves (cédula) o elimine cuentas del personal docente</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeUsersModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div class="p-6 overflow-y-auto space-y-6 text-xs">
+        <!-- Create / Edit Docente Form -->
+        <form id="adminUserForm" onsubmit="handleAdminSaveUser(event)" class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+          <input type="hidden" id="editUserIndex" value="-1">
+          <div class="flex items-center justify-between">
+            <h4 id="adminUserFormTitle" class="font-bold text-slate-800 flex items-center gap-1.5 text-xs uppercase tracking-wider">
+              <i data-lucide="user-plus" class="w-4 h-4 text-red-600"></i> Registrar Nuevo Docente
+            </h4>
+            <button type="button" id="cancelEditUserBtn" onclick="resetAdminUserForm()" class="hidden text-[11px] text-slate-500 hover:text-red-600 underline">
+              Cancelar edición
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Nombre y Apellido *</label>
+              <input type="text" id="adminDocenteName" required placeholder="Ej: Ing. María Gómez" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Correo Institucional *</label>
+              <input type="email" id="adminDocenteEmail" required placeholder="maria.gomez@istvicenteleon.edu.ec" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Cédula / Clave de Acceso *</label>
+              <input type="text" id="adminDocenteCedula" required minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="0501234567" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div id="adminUserErrorMsg" class="hidden text-xs text-red-600 font-medium bg-red-50 p-2 rounded-lg border border-red-200"></div>
+
+          <div class="flex justify-end">
+            <button type="submit" id="adminSaveUserBtn" class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl font-semibold shadow-sm flex items-center gap-1.5 transition">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i> Guardar Usuario Docente
+            </button>
+          </div>
+        </form>
+
+        <!-- Users List Table -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <h4 class="font-bold text-slate-800 flex items-center gap-2">
+              <span>Cuentas Registradas</span>
+              <span id="totalDocentesCountBadge" class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[11px] font-bold">0</span>
+            </h4>
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5"></i>
+              <input type="text" id="searchUsersInput" oninput="renderUsersTable()" placeholder="Buscar docente por nombre o correo..." class="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-red-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-900 text-white uppercase text-[10px]">
+                <tr>
+                  <th class="p-2.5 border-r border-slate-700">#</th>
+                  <th class="p-2.5 border-r border-slate-700">Nombre y Apellido</th>
+                  <th class="p-2.5 border-r border-slate-700">Correo Institucional</th>
+                  <th class="p-2.5 border-r border-slate-700">Cédula (Clave)</th>
+                  <th class="p-2.5 text-center">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody" class="divide-y divide-slate-200">
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -684,40 +1121,67 @@
             <i data-lucide="shield-check" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="font-bold text-slate-900 text-base">Acceso Administrador</h3>
-            <p class="text-[11px] text-slate-500">Gestión de Contenidos ISTVL</p>
+            <h3 class="font-bold text-slate-900 text-base">Acceso Personal ISTVL</h3>
+            <p class="text-[11px] text-slate-500">Solo Docentes y Administración</p>
           </div>
         </div>
-        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-600">
+        <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-600">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 mb-4 text-[11px] text-slate-600 leading-relaxed">
-        <p class="font-bold text-slate-800 flex items-center gap-1 mb-1">
-          <i data-lucide="info" class="w-3.5 h-3.5 text-red-600"></i> Acceso Restringido:
-        </p>
-        <p>Los estudiantes y docentes tienen acceso libre a todo el catálogo. Esta sección es exclusiva para el personal administrativo.</p>
-        <div class="mt-2 pt-2 border-t border-slate-200 flex justify-between items-center">
-          <span class="text-slate-500 text-[10px]">Credencial oficial:</span>
-          <button type="button" onclick="fillAdminCredentials()" class="text-red-600 hover:text-red-700 font-semibold underline text-[11px]">
-            Autocompletar clave
-          </button>
-        </div>
+      <!-- Notice for Students & Public -->
+      <div class="mb-3 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 text-[11px] text-emerald-800 flex items-start gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5"></i>
+        <span><strong>Estudiantes y Público General:</strong> No necesitan cuenta para leer o descargar documentos. Cierre esta ventana y use el buscador libremente.</span>
       </div>
 
+      <!-- Tabs: Iniciar Sesión vs Registro Docente -->
+      <div class="flex border-b border-slate-200 mb-4 text-xs font-semibold">
+        <button type="button" onclick="switchAuthTab('login')" id="authTab-login" class="flex-1 py-2 border-b-2 border-red-600 text-red-600 text-center">
+          Iniciar Sesión
+        </button>
+        <button type="button" onclick="switchAuthTab('register')" id="authTab-register" class="flex-1 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 text-center">
+          Crear Cuenta Docente
+        </button>
+      </div>
+
+      <!-- FORMULARIO: INICIAR SESIÓN -->
       <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-3.5 text-xs">
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Correo Institucional *</label>
-          <input type="email" id="loginEmail" required placeholder="admin@istvicenteleon.edu.ec" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+          <input type="email" id="loginEmail" required placeholder="usuario@istvicenteleon.edu.ec" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
         </div>
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Contraseña de Administrador *</label>
+          <label class="block font-semibold text-slate-700 mb-1">Contraseña / Cédula *</label>
           <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
         </div>
         <div id="loginErrorMsg" class="hidden text-xs text-red-600 font-medium bg-red-50 p-2 rounded-lg border border-red-200"></div>
         <button type="submit" class="w-full py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl font-semibold shadow-md shadow-red-600/30 transition flex items-center justify-center gap-2">
-          <i data-lucide="key" class="w-4 h-4"></i> Ingresar al Panel de Gestión
+          <i data-lucide="key" class="w-4 h-4"></i> Ingresar al Sistema
+        </button>
+      </form>
+
+      <!-- FORMULARIO: REGISTRO RÁPIDO DOCENTE -->
+      <form id="registerDocenteForm" onsubmit="handleRegisterDocenteSubmit(event)" class="hidden space-y-3 text-xs">
+        <div class="bg-blue-50/70 border border-blue-100 rounded-lg p-2.5 text-[11px] text-blue-800">
+          Registro exclusivo para personal docente. Su <strong>número de cédula</strong> será su contraseña de ingreso.
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Nombre y Apellido *</label>
+          <input type="text" id="regDocenteName" required placeholder="Ej: Ing. Juan Pérez" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Correo Institucional *</label>
+          <input type="email" id="regDocenteEmail" required placeholder="juan.perez@istvicenteleon.edu.ec" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Número de Cédula (Clave de acceso) *</label>
+          <input type="text" id="regDocenteCedula" required minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="0501234567" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-800 focus:ring-2 focus:ring-red-500 focus:outline-none">
+        </div>
+        <div id="registerErrorMsg" class="hidden text-xs text-red-600 font-medium bg-red-50 p-2 rounded-lg border border-red-200"></div>
+        <button type="submit" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold shadow-md transition flex items-center justify-center gap-2">
+          <i data-lucide="user-plus" class="w-4 h-4 text-red-400"></i> Crear Cuenta Docente
         </button>
       </form>
     </div>
@@ -736,14 +1200,25 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
         <div class="md:col-span-2 space-y-3">
-          <div class="flex items-center space-x-2">
-            <div class="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center text-white font-bold">
-              VL
+          <div class="flex items-center space-x-2.5">
+            <div class="h-11 px-2.5 rounded-lg bg-white flex items-center justify-center overflow-hidden flex-shrink-0">
+              <img 
+                src="https://istvicenteleon.edu.ec/wp-content/uploads/2023/05/logoVL-225x111-1.png" 
+                alt="Instituto Superior Tecnológico Vicente León" 
+                class="h-8 w-auto object-contain"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+              >
+              <svg style="display:none;" viewBox="0 0 225 111" class="h-8 w-auto" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8 20 L25 11 V72 L45 86 L65 72 V11 L82 20 V80 L45 105 L8 80 Z" fill="#003B73"/>
+                <path d="M29 10 L45 2 V63 L59 72 L45 81 L29 70 Z" fill="#B71C1C"/>
+                <text x="90" y="34" fill="#003B73" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="400">INSTITUTO SUPERIOR</text>
+                <text x="90" y="56" fill="#003B73" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="600">TECNOLÓGICO</text>
+                <text x="90" y="79" fill="#003B73" font-family="Inter, Arial, sans-serif" font-size="18.5" font-weight="800">VICENTE LEÓN</text>
+              </svg>
             </div>
-            <span class="text-white font-bold font-serif text-sm">Instituto Superior Tecnológico Vicente León</span>
           </div>
           <p class="text-slate-400 text-xs max-w-md leading-relaxed">
-            Plataforma institucional para la preservación, catalogación y difusión libre de tesis, proyectos de titulación y guías académicas en Latacunga, Cotopaxi.
+            Plataforma institucional para la preservación, catalogación y difusión libre de tesis, proyectos de titulación y guías académicas en Latacunga, Cotopaxi. Acceso abierto para estudiantes y público general.
           </p>
           <div class="flex items-center space-x-3 pt-2 text-slate-300">
             <span class="inline-flex items-center gap-1 text-[11px]">
@@ -759,22 +1234,23 @@
         <div>
           <h4 class="text-white font-semibold text-xs uppercase tracking-wider mb-3">Carreras Oficiales</h4>
           <ul class="space-y-1.5 text-slate-400 text-xs">
-            <li><button onclick="setQuickCareer('Desarrollo de Software')" class="hover:text-red-400 transition">Desarrollo de Software</button></li>
-            <li><button onclick="setQuickCareer('Administración Financiera')" class="hover:text-red-400 transition">Administración Financiera</button></li>
-            <li><button onclick="setQuickCareer('Contabilidad y Asesoría Tributaria')" class="hover:text-red-400 transition">Contabilidad y Asesoría Tributaria</button></li>
-            <li><button onclick="setQuickCareer('Gastronomía')" class="hover:text-red-400 transition">Gastronomía</button></li>
-            <li><button onclick="setQuickCareer('Diseño Gráfico y Multimedia')" class="hover:text-red-400 transition">Diseño Gráfico y Multimedia</button></li>
-            <li><button onclick="setQuickCareer('Marketing Digital y Gestión de Negocios')" class="hover:text-red-400 transition">Marketing Digital y Negocios</button></li>
-            <li><button onclick="setQuickCareer('Seguridad e Higiene del Trabajo')" class="hover:text-red-400 transition">Seguridad e Higiene</button></li>
-            <li><button onclick="setQuickCareer('Control de Incendios y Operaciones de Rescate')" class="hover:text-red-400 transition">Control de Incendios y Rescate</button></li>
+            <li><button type="button" onclick="setQuickCareer('Desarrollo de Software')" class="hover:text-red-400 transition">Desarrollo de Software</button></li>
+            <li><button type="button" onclick="setQuickCareer('Administración Financiera')" class="hover:text-red-400 transition">Administración Financiera</button></li>
+            <li><button type="button" onclick="setQuickCareer('Contabilidad y Asesoría Tributaria')" class="hover:text-red-400 transition">Contabilidad y Asesoría Tributaria</button></li>
+            <li><button type="button" onclick="setQuickCareer('Gastronomía')" class="hover:text-red-400 transition">Gastronomía</button></li>
+            <li><button type="button" onclick="setQuickCareer('Diseño Gráfico y Multimedia')" class="hover:text-red-400 transition">Diseño Gráfico y Multimedia</button></li>
+            <li><button type="button" onclick="setQuickCareer('Marketing Digital y Gestión de Negocios')" class="hover:text-red-400 transition">Marketing Digital y Negocios</button></li>
+            <li><button type="button" onclick="setQuickCareer('Seguridad e Higiene del Trabajo')" class="hover:text-red-400 transition">Seguridad e Higiene</button></li>
+            <li><button type="button" onclick="setQuickCareer('Control de Incendios y Operaciones de Rescate')" class="hover:text-red-400 transition">Control de Incendios y Rescate</button></li>
           </ul>
         </div>
 
         <div>
-          <h4 class="text-white font-semibold text-xs uppercase tracking-wider mb-3">Directorio Académico</h4>
+          <h4 class="text-white font-semibold text-xs uppercase tracking-wider mb-3">Ayuda y Directorio</h4>
           <ul class="space-y-1.5 text-slate-400 text-xs">
-            <li><a href="https://istvicenteleon.edu.ec" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Sitio Web Oficial</a></li>
-            <li><a href="#" onclick="openAuthModal(); return false;" class="hover:text-white transition">Ingreso Personal Bibliotecario</a></li>
+            <li><a href="#" onclick="openUserManualModal(); return false;" class="hover:text-red-400 transition font-medium text-slate-300">Manual de Usuario (Estudiantes, Público y Personal)</a></li>
+            <li><a href="https://istvicenteleon.edu.ec" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Sitio Web Oficial ISTVL</a></li>
+            <li><a href="#" onclick="openAuthModal(); return false;" class="hover:text-white transition">Ingreso Docentes y Biblioteca</a></li>
             <li><a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Licencia Creative Commons</a></li>
           </ul>
         </div>
@@ -789,219 +1265,194 @@
     </div>
   </footer>
 
-  <!-- ================= JAVASCRIPT LOGIC ================= -->
   <script>
-    // OPINION B: CREDENCIALES FIJAS Y BLINDADAS DEL ADMINISTRADOR
+    // Credenciales maestras institucionales de Administración (Biblioteca)
     const ADMIN_ACCOUNT = {
-      email: "admin@istvicenteleon.edu.ec",
-      password: "admin123",
-      name: "Administrador General ISTVL"
+      email: "biblioteca@istvicenteleon.edu.ec",
+      password: "Aliciat28",
+      name: "Administración Biblioteca ISTVL"
     };
 
-    // Helper: Extrae el ID y normaliza enlaces de Google Drive
-    function processPdfUrl(url) {
-      if (!url) return { viewUrl: '', downloadUrl: '', driveOriginalUrl: '', fileId: null, isDrive: false };
+    // Configuración interna silenciosa de respaldo en la nube por tipo de documento
+    const CLOUD_REPOSITORY_CONFIG = {
+      foldersByType: {
+        "Guía Académica": "1QP596v-YlwXbtwnGrgMYr6wjt8Er0lGC",
+        "Proyecto Integrador": "1drTRodrus31ZItY8mvjOjt2KlIo1F953",
+        "Tesis de Grado": "11T02EQWQpxkoCCkGrJaNoQygVSjIBK3m",
+        "Libro Digital": "15rHbiF_F0UJCIIaVBfoG74ebq8Jfw_sK"
+      },
+      defaultFolderId: "1QP596v-YlwXbtwnGrgMYr6wjt8Er0lGC",
+      silentUploadEndpoint: ""
+    };
 
-      const driveRegex = /(?:drive\.google\.com\/(?:file\/d\/|open\?id=)|docs\.google\.com\/file\/d\/)([a-zA-Z0-9_-]{20,})/;
-      const match = url.match(driveRegex);
-
-      if (match && match[1]) {
-        const fileId = match[1];
-        return {
-          viewUrl: `https://drive.google.com/file/d/${fileId}/preview`,
-          downloadUrl: `https://drive.google.com/uc?export=download&id=${fileId}`,
-          driveOriginalUrl: `https://drive.google.com/file/d/${fileId}/view`,
-          fileId: fileId,
-          isDrive: true
-        };
-      }
-
-      return {
-        viewUrl: url,
-        downloadUrl: url,
-        driveOriginalUrl: url,
-        fileId: null,
-        isDrive: false
-      };
+    function getTargetFolderIdByType(docType) {
+      return CLOUD_REPOSITORY_CONFIG.foldersByType[docType] || CLOUD_REPOSITORY_CONFIG.defaultFolderId;
     }
 
-    // Initial Curated Dataset matching official IST Vicente León careers & Guías Académicas
-    const INITIAL_CATALOG = [
-      {
-        id: "ISTVL-2026-SOF-001",
-        title: "Desarrollo de un Sistema Web Progresivo con Inteligencia Artificial para la Gestión y Catalogación de Recursos Bibliográficos Universitarios",
-        author: "Chiluisa Toapanta, Kevin Marcelo",
-        advisor: "Ing. Marco A. Viteri, Mgs.",
-        career: "Desarrollo de Software",
-        type: "Tesis de Grado",
-        year: 2026,
-        pages: 114,
-        doi: "ISTVL-2026-SOF-001",
-        keywords: ["PWA", "Inteligencia Artificial", "Indexación", "PostgreSQL", "Full-stack"],
-        abstract: "El presente trabajo de titulación implementa una solución tecnológica basada en microservicios y arquitectura web progresiva para la digitalización y preservación de documentos académicos en el Instituto Superior Tecnológico Vicente León.",
-        views: 342,
-        downloads: 189,
-        pdfUrl: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-        isDrive: false
-      },
-      {
-        id: "ISTVL-2025-CON-002",
-        title: "Manual Práctico de Normas Internacionales de Información Financiera (NIIF para PYMES) en Empresas de Cotopaxi",
-        author: "Albarracín Morales, Andrea Estefanía",
-        advisor: "Eco. Patricia Revelo, PhD.",
-        career: "Contabilidad y Asesoría Tributaria",
-        type: "Libro Digital",
-        year: 2025,
-        pages: 210,
-        doi: "ISBN-978-9942-88-021-4",
-        keywords: ["NIIF PYMES", "Tributación", "Contabilidad de Costos", "Cotopaxi", "Auditoría"],
-        abstract: "Compendio bibliográfico para estudiantes de tercer nivel técnico sobre la adopción de las NIIF en el sector manufacturero y comercial de la provincia de Cotopaxi. Incluye modelos de balances financieros y normativas del SRI.",
-        views: 890,
-        downloads: 412,
-        pdfUrl: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-        isDrive: false
-      },
-      {
-        id: "ISTVL-2025-GAS-003",
-        title: "Rescate del Patrimonio Gastronómico Ancestral de Latacunga: Recetario Técnico y Análisis Bromatológico de la Chugchucara Tradicional",
-        author: "López Guanoluisa, Christian Paul",
-        advisor: "Chef Edison Caiza, Lcdo.",
-        career: "Gastronomía",
-        type: "Proyecto Integrador",
-        year: 2025,
-        pages: 96,
-        doi: "ISTVL-2025-GAS-014",
-        keywords: ["Chugchucara", "Patrimonio Culinario", "Estandarización", "Bromatología", "Latacunga"],
-        abstract: "Investigación aplicada orientada a la estandarización técnica de porcionamiento, tiempos de cocción y valores nutricionales de la Chugchucara latacungueña, garantizando la inocuidad alimentaria y el rescate cultural.",
-        views: 520,
-        downloads: 275,
-        pdfUrl: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-        isDrive: false
-      },
-      {
-        id: "ISTVL-2025-DIS-004",
-        title: "Guía Académica y Metodológica de Identidad Corporativa y Diseño Tipográfico Experimental",
-        author: "Mendoza Salguero, David Alejandro",
-        advisor: "Dis. Pamela Cruz, Mgs.",
-        career: "Diseño Gráfico y Multimedia",
-        type: "Guía Académica",
-        year: 2025,
-        pages: 74,
-        doi: "ISTVL-2025-DGM-008",
-        keywords: ["Diseño Gráfico", "Branding", "Tipografía", "Multimedia", "Guía Práctica"],
-        abstract: "Guía académica instruccional para talleres de diseño vectorial y composición visual. Detalla los procesos de construcción de manuales de marca e identidad gráfica para instituciones y PYMES locales.",
-        views: 450,
-        downloads: 210,
-        pdfUrl: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-        isDrive: false
-      },
-      {
-        id: "ISTVL-2024-ADM-005",
-        title: "Modelo de Gestión Financiera y Mitigación de Riesgos Crediticios para Cooperativas de Ahorro y Crédito en Pujilí y Latacunga",
-        author: "Mena Cárdenas, Diana Carolina",
-        advisor: "Mgs. Fernando Tapia",
-        career: "Administración Financiera",
-        type: "Tesis de Grado",
-        year: 2024,
-        pages: 135,
-        doi: "ISTVL-2024-ADM-088",
-        keywords: ["Riesgo Crediticio", "Economía Popular y Solidaria", "Liquidez", "Cooperativismo"],
-        abstract: "Propuesta metodológica para la evaluación del riesgo de morosidad en microcréditos rurales del segmento 4 y 5 de la SEPS en Cotopaxi. Se construyó una matriz de scoring crediticio adaptada a pequeños productores.",
-        views: 410,
-        downloads: 198,
-        pdfUrl: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-        isDrive: false
-      },
-      {
-        id: "ISTVL-2024-SEG-006",
-        title: "Guía Académica de Protocolos de Evacuación y Prevención de Riesgos Ergonómicos en Talleres Industriales",
-        author: "Sánchez Yánez, Roberto Carlos",
-        advisor: "Ing. Lorena Jácome, Mgs.",
-        career: "Seguridad e Higiene del Trabajo",
-        type: "Guía Académica",
-        year: 2024,
-        pages: 58,
-        doi: "ISTVL-2024-SHT-012",
-        keywords: ["Seguridad Laboral", "Ergonomía", "Prevención de Accidentes", "Protocolos"],
-        abstract: "Manual práctico y pedagógico de normativas de seguridad, métodos de inspección RULA/REBA y planes de contingencia para brigadas de emergencia en el contexto productivo de Cotopaxi.",
-        views: 610,
-        downloads: 289,
-        pdfUrl: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-        isDrive: false
-      },
-      {
-        id: "ISTVL-2024-BOM-007",
-        title: "Manual Operativo de Técnicas de Extracción Vehicular y Manejo Inicial de Trauma Prehospitalario",
-        author: "Cando Tipantuña, Wilson Gabriel",
-        advisor: "Myr. Ángel Baño, Lcdo.",
-        career: "Control de Incendios y Operaciones de Rescate",
-        type: "Proyecto Integrador",
-        year: 2024,
-        pages: 82,
-        doi: "ISTVL-2024-CIOR-003",
-        keywords: ["Extracción Vehicular", "Rescate", "Primeros Auxilios", "Seguridad Bomberil"],
-        abstract: "Estandarización de procedimientos operativos y medidas de bioseguridad en incidentes de tránsito en la carretera Panamericana E35 tramo Lasso-Latacunga.",
-        views: 470,
-        downloads: 230,
-        pdfUrl: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-        isDrive: false
+    let selectedLocalPdfFile = null;
+
+    function handlePdfFileSelected(event) {
+      const file = event.target.files[0];
+      const nameEl = document.getElementById('selectedFileName');
+      const sizeEl = document.getElementById('selectedFileSize');
+
+      if (!file) {
+        selectedLocalPdfFile = null;
+        if (nameEl) nameEl.innerText = "Haga clic para explorar su PC y seleccionar el archivo PDF";
+        if (sizeEl) sizeEl.innerText = "Formato soportado: PDF institucional";
+        return;
       }
-    ];
+
+      if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith('.pdf')) {
+        showToast("Por favor seleccione únicamente archivos en formato PDF.", false);
+        event.target.value = "";
+        return;
+      }
+
+      selectedLocalPdfFile = file;
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      if (nameEl) nameEl.innerHTML = `<span class="text-red-700 font-bold">📄 ${file.name}</span>`;
+      if (sizeEl) sizeEl.innerText = `Tamaño: ${sizeMB} MB • Listo para guardar`;
+    }
+
+    async function processSelectedFileSilently(file, metadata) {
+      if (!file) return "";
+
+      const progressWrapper = document.getElementById('uploadProgressWrapper');
+      const progressBar = document.getElementById('uploadProgressBar');
+      const progressPct = document.getElementById('uploadProgressPct');
+      const progressLabel = document.getElementById('uploadProgressLabel');
+
+      if (progressWrapper) progressWrapper.classList.remove('hidden');
+      if (progressBar) progressBar.style.width = '25%';
+      if (progressPct) progressPct.innerText = '25%';
+      if (progressLabel) progressLabel.innerText = 'Procesando archivo PDF...';
+
+      const targetFolderId = getTargetFolderIdByType(metadata.type);
+
+      if (CLOUD_REPOSITORY_CONFIG.silentUploadEndpoint) {
+        try {
+          const base64Data = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+
+          if (progressBar) progressBar.style.width = '65%';
+          if (progressPct) progressPct.innerText = '65%';
+          if (progressLabel) progressLabel.innerText = 'Almacenando en repositorio institucional...';
+
+          const response = await fetch(CLOUD_REPOSITORY_CONFIG.silentUploadEndpoint, {
+            method: 'POST',
+            body: JSON.stringify({
+              folderId: targetFolderId,
+              docType: metadata.type,
+              fileName: `${metadata.codigo}_${file.name}`,
+              mimeType: 'application/pdf',
+              base64: base64Data
+            })
+          });
+          const result = await response.json();
+          if (result && result.fileId) {
+            if (progressBar) progressBar.style.width = '100%';
+            if (progressPct) progressPct.innerText = '100%';
+            return `https://drive.google.com/file/d/${result.fileId}/preview`;
+          }
+        } catch (err) {
+          console.warn("Sincronización silenciosa en modo local:", err);
+        }
+      }
+
+      if (progressBar) progressBar.style.width = '80%';
+      if (progressPct) progressPct.innerText = '80%';
+
+      return await new Promise((resolve) => {
+        if (file.size <= 3.5 * 1024 * 1024) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            if (progressBar) progressBar.style.width = '100%';
+            if (progressPct) progressPct.innerText = '100%';
+            resolve(e.target.result);
+          };
+          reader.readAsDataURL(file);
+        } else {
+          const blobUrl = URL.createObjectURL(file);
+          if (progressBar) progressBar.style.width = '100%';
+          if (progressPct) progressPct.innerText = '100%';
+          resolve(blobUrl);
+        }
+      });
+    }
+
+    // Catálogo inicial vacío (0 trabajos de muestra)
+    const defaultDocuments = [];
 
     // State
     let catalog = [];
-    let isAdminLoggedIn = false;
+    let registeredDocentes = [];
+    let currentUserRole = null; // null | 'admin' | 'docente'
+    let currentUserName = "";
     let currentDocumentForCitation = null;
-    let selectedUploadedFileBlob = null;
     let documentPendingDeleteId = null;
 
     function initData() {
-      const storedAdminSession = localStorage.getItem('istvl_admin_logged');
-      isAdminLoggedIn = storedAdminSession === 'true';
+      const storedDocentes = localStorage.getItem('istvl_docentes_users');
+      if (storedDocentes) {
+        try {
+          registeredDocentes = JSON.parse(storedDocentes);
+        } catch (e) {
+          registeredDocentes = [];
+        }
+      }
 
-      const stored = localStorage.getItem('istvl_repository_data_v3');
+      const storedRole = localStorage.getItem('istvl_staff_role');
+      const storedName = localStorage.getItem('istvl_staff_name');
+      if (storedRole === 'admin' || storedRole === 'docente') {
+        currentUserRole = storedRole;
+        currentUserName = storedName || (storedRole === 'admin' ? ADMIN_ACCOUNT.name : 'Docente ISTVL');
+      } else {
+        currentUserRole = null;
+        currentUserName = "";
+      }
+
+      const stored = localStorage.getItem('istvl_repository_data_v5');
       if (stored) {
         try {
           catalog = JSON.parse(stored);
         } catch (e) {
-          catalog = [...INITIAL_CATALOG];
+          catalog = [...defaultDocuments];
         }
       } else {
-        catalog = [...INITIAL_CATALOG];
+        catalog = [...defaultDocuments];
         saveCatalog();
       }
 
       updateAuthUI();
       renderCatalog();
-      updateMetrics();
-      lucide.createIcons();
     }
 
     function saveCatalog() {
-      try {
-        localStorage.setItem('istvl_repository_data_v3', JSON.stringify(catalog));
-      } catch (e) {
-        console.warn("Storage quota warning", e);
-      }
+      localStorage.setItem('istvl_repository_data_v5', JSON.stringify(catalog));
     }
 
     function showToast(message, isSuccess = true) {
       const toast = document.getElementById('toastNotification');
-      const text = document.getElementById('toastText');
-      const icon = document.getElementById('toastIcon');
+      const toastText = document.getElementById('toastText');
+      const toastIcon = document.getElementById('toastIcon');
 
-      text.innerText = message;
+      toastText.innerText = message;
       if (isSuccess) {
-        icon.className = "w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0";
-        icon.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i>';
+        toastIcon.className = "w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0";
+        toastIcon.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i>';
       } else {
-        icon.className = "w-6 h-6 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center flex-shrink-0";
-        icon.innerHTML = '<i data-lucide="alert-triangle" class="w-4 h-4"></i>';
+        toastIcon.className = "w-6 h-6 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center flex-shrink-0";
+        toastIcon.innerHTML = '<i data-lucide="alert-circle" class="w-4 h-4"></i>';
       }
 
       toast.classList.remove('hidden');
       toast.classList.add('flex');
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
 
       setTimeout(() => {
         toast.classList.add('hidden');
@@ -1009,86 +1460,282 @@
       }, 3500);
     }
 
+    // USER MANUAL MODAL CONTROLS
+    function openUserManualModal(defaultTab = 'estudiantes') {
+      switchManualTab(defaultTab);
+      const modal = document.getElementById('userManualModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeUserManualModal() {
+      const modal = document.getElementById('userManualModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+      }
+    }
+
+    function switchManualTab(tab) {
+      ['estudiantes', 'docentes', 'admin'].forEach(t => {
+        const btn = document.getElementById(`manualTab-${t}`);
+        const content = document.getElementById(`manualContent-${t}`);
+        if (!btn || !content) return;
+        if (t === tab) {
+          btn.className = 'py-2 px-3 border-b-2 border-red-600 text-red-600 flex items-center gap-1.5';
+          content.classList.remove('hidden');
+        } else {
+          btn.className = 'py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5';
+          content.classList.add('hidden');
+        }
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // AUTHENTICATION & ROLE MANAGEMENT
     function updateAuthUI() {
       const guestSec = document.getElementById('authGuestSection');
       const userSec = document.getElementById('authUserSection');
       const adminTopBar = document.getElementById('adminTopBar');
       const importAdminBtn = document.getElementById('importAdminBtn');
+      const topBarReportsBtn = document.getElementById('topBarReportsBtn');
+      const topBarUsersBtn = document.getElementById('topBarUsersBtn');
+      const userRoleAvatar = document.getElementById('userRoleAvatar');
+      const userRoleTitle = document.getElementById('userRoleTitle');
+      const userRoleBadge = document.getElementById('userRoleBadge');
+      const topBarPulse = document.getElementById('topBarPulse');
+      const topBarTitle = document.getElementById('topBarTitle');
+      const topBarDesc = document.getElementById('topBarDesc');
 
-      if (isAdminLoggedIn) {
+      if (currentUserRole === 'admin') {
         guestSec.classList.add('hidden');
         userSec.classList.remove('hidden');
         adminTopBar.classList.remove('hidden');
         importAdminBtn.classList.remove('hidden');
         importAdminBtn.classList.add('flex');
+        topBarReportsBtn.classList.remove('hidden');
+        topBarReportsBtn.classList.add('flex');
+        topBarUsersBtn.classList.remove('hidden');
+        topBarUsersBtn.classList.add('flex');
+
+        userRoleAvatar.className = "w-7 h-7 rounded-lg bg-red-600/20 text-red-400 border border-red-500/30 flex items-center justify-center font-bold text-xs";
+        userRoleAvatar.innerHTML = '<i data-lucide="shield-check" class="w-4 h-4"></i>';
+        userRoleTitle.innerText = "Administrador";
+        userRoleBadge.className = "text-[9px] px-1.5 py-0.2 rounded font-semibold uppercase tracking-wider bg-red-600/30 text-red-300 border border-red-500/40 inline-block";
+        userRoleBadge.innerText = "Control Total";
+
+        topBarPulse.className = "flex h-2 w-2 rounded-full bg-red-500 animate-pulse";
+        topBarTitle.className = "font-bold text-red-300";
+        topBarTitle.innerText = "Panel de Administración Activo:";
+        topBarDesc.innerText = "Control total: documentos, usuarios, reportes imprimibles y respaldos.";
+
+      } else if (currentUserRole === 'docente') {
+        guestSec.classList.add('hidden');
+        userSec.classList.remove('hidden');
+        adminTopBar.classList.remove('hidden');
+        importAdminBtn.classList.add('hidden');
+        importAdminBtn.classList.remove('flex');
+        topBarReportsBtn.classList.add('hidden');
+        topBarReportsBtn.classList.remove('flex');
+        topBarUsersBtn.classList.add('hidden');
+        topBarUsersBtn.classList.remove('flex');
+
+        userRoleAvatar.className = "w-7 h-7 rounded-lg bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold text-xs";
+        userRoleAvatar.innerHTML = '<i data-lucide="book-user" class="w-4 h-4"></i>';
+        userRoleTitle.innerText = currentUserName || "Docente ISTVL";
+        userRoleBadge.className = "text-[9px] px-1.5 py-0.2 rounded font-semibold uppercase tracking-wider bg-blue-600/30 text-blue-300 border border-blue-500/40 inline-block";
+        userRoleBadge.innerText = "Depósito Activo";
+
+        topBarPulse.className = "flex h-2 w-2 rounded-full bg-blue-400 animate-pulse";
+        topBarTitle.className = "font-bold text-blue-300";
+        topBarTitle.innerText = `Sesión Docente Activa (${currentUserName}):`;
+        topBarDesc.innerText = "Puede publicar guías académicas, libros, tesis y proyectos.";
+
       } else {
         guestSec.classList.remove('hidden');
         userSec.classList.add('hidden');
         adminTopBar.classList.add('hidden');
         importAdminBtn.classList.add('hidden');
         importAdminBtn.classList.remove('flex');
+        topBarReportsBtn.classList.add('hidden');
+        topBarReportsBtn.classList.remove('flex');
+        topBarUsersBtn.classList.add('hidden');
+        topBarUsersBtn.classList.remove('flex');
       }
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchAuthTab(tab) {
+      const loginTab = document.getElementById('authTab-login');
+      const regTab = document.getElementById('authTab-register');
+      const loginForm = document.getElementById('loginForm');
+      const regForm = document.getElementById('registerDocenteForm');
+      const loginErr = document.getElementById('loginErrorMsg');
+      const regErr = document.getElementById('registerErrorMsg');
+
+      if (!loginTab || !regTab || !loginForm || !regForm) return;
+
+      if (loginErr) loginErr.classList.add('hidden');
+      if (regErr) regErr.classList.add('hidden');
+
+      if (tab === 'login') {
+        loginTab.className = 'flex-1 py-2 border-b-2 border-red-600 text-red-600 text-center';
+        regTab.className = 'flex-1 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 text-center';
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+      } else {
+        regTab.className = 'flex-1 py-2 border-b-2 border-red-600 text-red-600 text-center';
+        loginTab.className = 'flex-1 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 text-center';
+        regForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+      }
     }
 
     function openAuthModal() {
-      document.getElementById('authModal').classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-      document.getElementById('loginErrorMsg').classList.add('hidden');
-      lucide.createIcons();
+      switchAuthTab('login');
+      const modal = document.getElementById('authModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+      const loginErr = document.getElementById('loginErrorMsg');
+      const regErr = document.getElementById('registerErrorMsg');
+      if (loginErr) loginErr.classList.add('hidden');
+      if (regErr) regErr.classList.add('hidden');
+      if (window.lucide) lucide.createIcons();
     }
 
     function closeAuthModal() {
-      document.getElementById('authModal').classList.add('hidden');
-      document.body.style.overflow = 'auto';
-      document.getElementById('loginErrorMsg').classList.add('hidden');
+      const modal = document.getElementById('authModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+      }
+      const loginErr = document.getElementById('loginErrorMsg');
+      const regErr = document.getElementById('registerErrorMsg');
+      if (loginErr) loginErr.classList.add('hidden');
+      if (regErr) regErr.classList.add('hidden');
     }
 
-    function fillAdminCredentials() {
-      document.getElementById('loginEmail').value = ADMIN_ACCOUNT.email;
-      document.getElementById('loginPassword').value = ADMIN_ACCOUNT.password;
+    function handleRegisterDocenteSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('regDocenteName').value.trim();
+      const email = document.getElementById('regDocenteEmail').value.trim().toLowerCase();
+      const cedula = document.getElementById('regDocenteCedula').value.trim();
+      const errorBox = document.getElementById('registerErrorMsg');
+
+      if (!email.endsWith('@istvicenteleon.edu.ec')) {
+        errorBox.innerText = "Debe utilizar su correo institucional (@istvicenteleon.edu.ec).";
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      if (email === ADMIN_ACCOUNT.email.toLowerCase()) {
+        errorBox.innerText = "Este correo pertenece a la administración del sistema.";
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      if (!/^\d{10}$/.test(cedula)) {
+        errorBox.innerText = "El número de cédula debe contener exactamente 10 dígitos numéricos.";
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      const exists = registeredDocentes.some(d => d.email === email || d.cedula === cedula);
+      if (exists) {
+        errorBox.innerText = "Ya existe una cuenta registrada con ese correo o número de cédula.";
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      const newDocente = {
+        name,
+        email,
+        cedula,
+        role: 'docente'
+      };
+
+      registeredDocentes.push(newDocente);
+      localStorage.setItem('istvl_docentes_users', JSON.stringify(registeredDocentes));
+
+      currentUserRole = 'docente';
+      currentUserName = name;
+      localStorage.setItem('istvl_staff_role', 'docente');
+      localStorage.setItem('istvl_staff_name', name);
+
+      document.getElementById('registerDocenteForm').reset();
+      errorBox.classList.add('hidden');
+      updateAuthUI();
+      renderCatalog();
+      closeAuthModal();
+      showToast(`¡Cuenta creada! Bienvenido(a) ${name}.`);
     }
 
     function handleLoginSubmit(e) {
       e.preventDefault();
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-      const password = document.getElementById('loginPassword').value;
+      const password = document.getElementById('loginPassword').value.trim();
       const errorBox = document.getElementById('loginErrorMsg');
 
+      // 1. Verificar Administrador
       if (email === ADMIN_ACCOUNT.email.toLowerCase() && password === ADMIN_ACCOUNT.password) {
-        isAdminLoggedIn = true;
-        localStorage.setItem('istvl_admin_logged', 'true');
+        currentUserRole = 'admin';
+        currentUserName = ADMIN_ACCOUNT.name;
+        localStorage.setItem('istvl_staff_role', 'admin');
+        localStorage.setItem('istvl_staff_name', ADMIN_ACCOUNT.name);
         errorBox.classList.add('hidden');
         updateAuthUI();
         renderCatalog();
         closeAuthModal();
-        showToast("¡Acceso correcto! Panel de administración habilitado.");
-      } else {
-        errorBox.innerText = "Credenciales de administrador no válidas. Verifique sus datos.";
-        errorBox.classList.remove('hidden');
+        showToast("¡Bienvenido Administrador! Panel de control completo habilitado.");
+        return;
       }
+
+      // 2. Verificar Docentes Registrados (Correo + Cédula como clave)
+      const matchedDocente = registeredDocentes.find(d => d.email === email && d.cedula === password);
+      if (matchedDocente) {
+        currentUserRole = 'docente';
+        currentUserName = matchedDocente.name;
+        localStorage.setItem('istvl_staff_role', 'docente');
+        localStorage.setItem('istvl_staff_name', matchedDocente.name);
+        errorBox.classList.add('hidden');
+        updateAuthUI();
+        renderCatalog();
+        closeAuthModal();
+        showToast(`¡Bienvenido(a) ${matchedDocente.name}! Ya puede publicar documentos.`);
+        return;
+      }
+
+      errorBox.innerText = "Credenciales no válidas. Verifique su correo institucional y contraseña/cédula.";
+      errorBox.classList.remove('hidden');
     }
 
     function handleLogout() {
-      isAdminLoggedIn = false;
-      localStorage.removeItem('istvl_admin_logged');
+      currentUserRole = null;
+      currentUserName = "";
+      localStorage.removeItem('istvl_staff_role');
+      localStorage.removeItem('istvl_staff_name');
       updateAuthUI();
       renderCatalog();
-      showToast("Ha salido del modo de administración.");
+      showToast("Sesión cerrada correctamente.");
     }
 
     function triggerImport() {
-      if (!isAdminLoggedIn) {
-        openAuthModal();
+      if (currentUserRole !== 'admin') {
+        showToast("Solo el Administrador puede restaurar la base de datos.", false);
         return;
       }
       document.getElementById('importFileInput').click();
     }
 
-    // Modal de confirmación y Asistente de Borrado de Google Drive
+    // Modal de confirmación de eliminación (EXCLUSIVO ADMIN)
     function promptDeleteDocument(docId) {
-      if (!isAdminLoggedIn) {
-        openAuthModal();
+      if (currentUserRole !== 'admin') {
+        showToast("Acceso denegado: Solo el Administrador puede eliminar publicaciones.", false);
         return;
       }
 
@@ -1098,23 +1745,18 @@
       documentPendingDeleteId = docId;
       document.getElementById('deleteDocTitlePrompt').innerText = `"${doc.title}"`;
 
-      const processed = processPdfUrl(doc.pdfUrl);
-      const driveBox = document.getElementById('driveDeleteHelperBox');
-      const openDriveBtn = document.getElementById('openDriveFileBtn');
-
-      if (processed.isDrive) {
-        driveBox.classList.remove('hidden');
-        openDriveBtn.href = processed.driveOriginalUrl;
-      } else {
-        driveBox.classList.add('hidden');
-      }
-
       const confirmBtn = document.getElementById('confirmDeleteBtn');
-      confirmBtn.onclick = executeDelete;
+      confirmBtn.onclick = function() {
+        catalog = catalog.filter(d => d.id !== documentPendingDeleteId);
+        saveCatalog();
+        renderCatalog();
+        closeDeleteModal();
+        showToast("Documento eliminado del repositorio.");
+      };
 
       document.getElementById('deleteConfirmModal').classList.remove('hidden');
       document.body.style.overflow = 'hidden';
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function closeDeleteModal() {
@@ -1123,35 +1765,10 @@
       documentPendingDeleteId = null;
     }
 
-    function executeDelete() {
-      if (!documentPendingDeleteId) return;
-
-      catalog = catalog.filter(d => d.id !== documentPendingDeleteId);
-      saveCatalog();
-      renderCatalog();
-      updateMetrics();
-      closeDeleteModal();
-      showToast("Documento retirado del catálogo del repositorio.");
-    }
-
-    function togglePdfSourceMode() {
-      const mode = document.querySelector('input[name="pdfSourceType"]:checked').value;
-      const driveSection = document.getElementById('driveInputSection');
-      const localSection = document.getElementById('localInputSection');
-
-      if (mode === 'drive') {
-        driveSection.classList.remove('hidden');
-        localSection.classList.add('hidden');
-      } else {
-        driveSection.classList.add('hidden');
-        localSection.classList.remove('hidden');
-      }
-      lucide.createIcons();
-    }
-
+    // Edición de documentos (EXCLUSIVO ADMIN)
     function editDocument(docId) {
-      if (!isAdminLoggedIn) {
-        openAuthModal();
+      if (currentUserRole !== 'admin') {
+        showToast("Solo el Administrador puede editar obras ya publicadas.", false);
         return;
       }
 
@@ -1159,197 +1776,206 @@
       if (!doc) return;
 
       document.getElementById('editDocId').value = doc.id;
-      document.getElementById('uploadModalTitle').innerText = "Editar Documento del Catálogo";
+      document.getElementById('uploadModalTitle').innerText = "Editar Obra del Repositorio";
       document.getElementById('submitDocBtn').innerHTML = '<i data-lucide="save" class="w-4 h-4"></i> Guardar Cambios';
-      
+
+      document.getElementById('newCodigo').value = doc.codigo || '';
+      document.getElementById('newIsbn').value = doc.isbn || '';
+      document.getElementById('newDoi').value = doc.doi || '';
+      document.getElementById('newFileUrl').value = doc.fileUrl || '';
       document.getElementById('newDocType').value = doc.type;
       document.getElementById('newCareer').value = doc.career;
       document.getElementById('newTitle').value = doc.title;
       document.getElementById('newAuthor').value = doc.author;
       document.getElementById('newAdvisor').value = doc.advisor || '';
       document.getElementById('newYear').value = doc.year;
-      document.getElementById('newPages').value = doc.pages || '';
-      document.getElementById('newDoi').value = doc.doi || '';
-      document.getElementById('newKeywords').value = doc.keywords.join(', ');
+      document.getElementById('newPages').value = doc.pages || 50;
+      document.getElementById('newKeywords').value = (doc.keywords || []).join(', ');
       document.getElementById('newAbstract').value = doc.abstract;
 
-      if (doc.pdfUrl && doc.pdfUrl.startsWith('http')) {
-        document.querySelector('input[name="pdfSourceType"][value="drive"]').checked = true;
-        document.getElementById('googleDriveUrlInput').value = doc.pdfUrl;
+      selectedLocalPdfFile = null;
+      document.getElementById('newPdfFile').value = '';
+      document.getElementById('uploadProgressWrapper').classList.add('hidden');
+      if (doc.fileUrl) {
+        document.getElementById('selectedFileName').innerHTML = `<span class="text-emerald-700 font-semibold">✅ Archivo PDF adjunto actualmente</span>`;
+        document.getElementById('selectedFileSize').innerText = "Haga clic si desea reemplazar el archivo desde su PC";
       } else {
-        document.querySelector('input[name="pdfSourceType"][value="local"]').checked = true;
+        document.getElementById('selectedFileName').innerText = "Haga clic para explorar su PC y seleccionar el archivo PDF";
+        document.getElementById('selectedFileSize').innerText = "Formato soportado: PDF institucional";
       }
-      togglePdfSourceMode();
 
       document.getElementById('uploadModal').classList.remove('hidden');
       document.body.style.overflow = 'hidden';
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
-    function renderCatalog() {
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
-      const typeRadio = document.querySelector('input[name="docType"]:checked')?.value || 'ALL';
-      const careerVal = document.getElementById('careerSelect').value;
-      const yearVal = document.getElementById('yearSelect').value;
-      const sortVal = document.getElementById('sortSelect').value;
+    // Filtering & Searching
+    function getFilteredDocuments() {
+      const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+      const selectedType = document.querySelector('input[name="docType"]:checked')?.value || 'ALL';
+      const selectedCareer = document.getElementById('careerSelect').value;
+      const selectedYear = document.getElementById('yearSelect').value;
+      const sortBy = document.getElementById('sortSelect').value;
 
       let filtered = catalog.filter(doc => {
-        const matchesQuery = !query || 
-          doc.title.toLowerCase().includes(query) ||
-          doc.author.toLowerCase().includes(query) ||
-          doc.abstract.toLowerCase().includes(query) ||
-          (doc.career && doc.career.toLowerCase().includes(query)) ||
-          (doc.advisor && doc.advisor.toLowerCase().includes(query)) ||
-          (doc.doi && doc.doi.toLowerCase().includes(query)) ||
-          doc.keywords.some(k => k.toLowerCase().includes(query));
-
-        const matchesType = (typeRadio === 'ALL') || (doc.type === typeRadio);
-        const matchesCareer = (careerVal === 'ALL') || (doc.career === careerVal);
-
-        let matchesYear = true;
-        if (yearVal === '2020-2021') {
-          matchesYear = doc.year >= 2020 && doc.year <= 2021;
-        } else if (yearVal !== 'ALL') {
-          matchesYear = doc.year.toString() === yearVal;
+        if (selectedType !== 'ALL' && doc.type !== selectedType) return false;
+        if (selectedCareer !== 'ALL' && doc.career !== selectedCareer) return false;
+        if (selectedYear !== 'ALL') {
+          if (selectedYear === '2020-2021') {
+            if (doc.year !== 2020 && doc.year !== 2021) return false;
+          } else if (doc.year !== parseInt(selectedYear)) {
+            return false;
+          }
         }
-
-        return matchesQuery && matchesType && matchesCareer && matchesYear;
+        if (searchQuery) {
+          const textCorpus = `${doc.title} ${doc.author} ${doc.advisor || ''} ${doc.career} ${doc.abstract} ${(doc.keywords || []).join(' ')} ${doc.codigo || ''} ${doc.isbn || ''} ${doc.doi || ''}`.toLowerCase();
+          if (!textCorpus.includes(searchQuery)) return false;
+        }
+        return true;
       });
 
-      if (sortVal === 'recent') {
+      if (sortBy === 'recent') {
         filtered.sort((a, b) => b.year - a.year || b.id.localeCompare(a.id));
-      } else if (sortVal === 'views') {
-        filtered.sort((a, b) => b.views - a.views);
-      } else if (sortVal === 'downloads') {
-        filtered.sort((a, b) => b.downloads - a.downloads);
-      } else if (sortVal === 'title') {
+      } else if (sortBy === 'views') {
+        filtered.sort((a, b) => (b.views || 0) - (a.views || 0));
+      } else if (sortBy === 'downloads') {
+        filtered.sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
+      } else if (sortBy === 'title') {
         filtered.sort((a, b) => a.title.localeCompare(b.title));
       }
 
-      document.getElementById('resultsCount').innerText = filtered.length;
-      
-      const summaryText = [];
-      if (query) summaryText.push(`búsqueda "${query}"`);
-      if (typeRadio !== 'ALL') summaryText.push(typeRadio);
-      if (careerVal !== 'ALL') summaryText.push(careerVal);
-      if (yearVal !== 'ALL') summaryText.push(`Año: ${yearVal}`);
-      document.getElementById('activeFilterSummary').innerText = summaryText.length > 0 
-        ? `Filtros activos: ${summaryText.join(' • ')}` 
-        : 'Mostrando catálogo libre y abierto';
+      return filtered;
+    }
 
+    function getBadgeStyle(type) {
+      switch (type) {
+        case 'Tesis de Grado':
+          return 'bg-red-50 text-red-700 border-red-200';
+        case 'Libro Digital':
+          return 'bg-slate-100 text-slate-800 border-slate-300';
+        case 'Proyecto Integrador':
+          return 'bg-amber-50 text-amber-800 border-amber-200';
+        case 'Guía Académica':
+          return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        default:
+          return 'bg-slate-100 text-slate-700 border-slate-200';
+      }
+    }
+
+    function renderCatalog() {
       const grid = document.getElementById('documentsGrid');
-      const emptyState = document.getElementById('noResultsState');
+      const noResults = document.getElementById('noResultsState');
+      const noResultsMsg = document.getElementById('noResultsMessage');
+      const noResultsResetBtn = document.getElementById('noResultsResetBtn');
+      const countEl = document.getElementById('resultsCount');
+      const docs = getFilteredDocuments();
 
-      if (filtered.length === 0) {
+      countEl.innerText = docs.length;
+
+      if (docs.length === 0) {
         grid.innerHTML = '';
-        emptyState.classList.remove('hidden');
+        noResults.classList.remove('hidden');
+        if (catalog.length === 0) {
+          noResultsMsg.innerText = "El repositorio aún no tiene publicaciones cargadas. Los estudiantes y público general podrán consultarlos libremente apenas el personal docente o administrador suba los documentos.";
+          noResultsResetBtn.classList.add('hidden');
+        } else {
+          noResultsMsg.innerText = "No hay publicaciones que coincidan con los filtros aplicados. Intente con términos más generales o limpie los filtros.";
+          noResultsResetBtn.classList.remove('hidden');
+        }
+        if (window.lucide) lucide.createIcons();
         return;
       }
 
-      emptyState.classList.add('hidden');
+      noResults.classList.add('hidden');
 
-      grid.innerHTML = filtered.map(doc => {
-        let badgeColor = 'bg-red-50 text-red-700 border-red-200';
-        let typeIcon = 'graduation-cap';
-        if (doc.type === 'Libro Digital') {
-          badgeColor = 'bg-rose-50 text-rose-700 border-rose-200';
-          typeIcon = 'book';
-        } else if (doc.type === 'Proyecto Integrador') {
-          badgeColor = 'bg-slate-100 text-slate-800 border-slate-300';
-          typeIcon = 'wrench';
-        } else if (doc.type === 'Guía Académica') {
-          badgeColor = 'bg-red-100 text-red-800 border-red-300';
-          typeIcon = 'file-text';
-        }
+      grid.innerHTML = docs.map(doc => {
+        const badgeClass = getBadgeStyle(doc.type);
 
-        const keywordsHtml = doc.keywords.map(kw => 
-          `<span class="inline-block bg-slate-100 text-slate-600 text-[10px] px-2 py-0.5 rounded font-medium hover:bg-red-50 hover:text-red-700 cursor-pointer transition" onclick="searchByKeyword('${kw}')">#${kw}</span>`
-        ).join(' ');
-
-        const processed = processPdfUrl(doc.pdfUrl);
-        const driveBadge = processed.isDrive ? `
-          <span class="inline-flex items-center gap-1 text-[10px] text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full font-medium" title="Alojado en Google Drive">
-            <i data-lucide="cloud" class="w-3 h-3 text-blue-500"></i> Google Drive Cloud
-          </span>
-        ` : '';
-
-        // Administrator Action Buttons (Edit and Delete with Assistant)
-        const adminControls = isAdminLoggedIn ? `
+        // Administrator Action Buttons ONLY
+        const adminControls = currentUserRole === 'admin' ? `
           <div class="flex items-center gap-1 border-r border-slate-200 pr-2 mr-1">
-            <button onclick="editDocument('${doc.id}')" title="Editar metadatos de esta obra" class="p-1.5 rounded-lg border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-blue-700 transition">
+            <button type="button" onclick="editDocument('${doc.id}')" title="Editar metadatos de esta obra" class="p-1.5 rounded-lg border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-blue-700 transition">
               <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
             </button>
-            <button onclick="promptDeleteDocument('${doc.id}')" title="Eliminar del repositorio" class="p-1.5 rounded-lg border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-600 transition">
+            <button type="button" onclick="promptDeleteDocument('${doc.id}')" title="Eliminar del repositorio" class="p-1.5 rounded-lg border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-600 transition">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
           </div>
         ` : '';
 
+        const keywordsHtml = (doc.keywords || []).slice(0, 4).map(kw => `
+          <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-medium">#${kw}</span>
+        `).join('');
+
         return `
-          <article class="bg-white rounded-2xl p-5 border border-slate-200 hover:border-red-300 hover:shadow-md transition-all duration-200 flex flex-col md:flex-row gap-5 items-start">
-            <div class="hidden sm:flex flex-col items-center justify-center w-16 h-20 rounded-xl bg-red-50/50 border border-red-200 text-red-600 flex-shrink-0 shadow-inner group">
-              <i data-lucide="${typeIcon}" class="w-7 h-7 mb-1"></i>
-              <span class="text-[9px] font-bold text-red-800 uppercase tracking-tighter">PDF</span>
+          <article class="bg-white rounded-2xl p-5 shadow-sm hover:shadow-md border border-slate-200 transition-all group">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold border ${badgeClass}">
+                  ${doc.type}
+                </span>
+                <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md">
+                  ${doc.career}
+                </span>
+                <span class="text-xs font-bold text-red-600">• ${doc.year}</span>
+                ${doc.codigo ? `<span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-mono">Cód: ${doc.codigo}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-3 text-[11px] text-slate-400">
+                <span class="flex items-center gap-1" title="Lecturas"><i data-lucide="eye" class="w-3.5 h-3.5"></i> ${doc.views || 0}</span>
+                <span class="flex items-center gap-1" title="Descargas"><i data-lucide="download" class="w-3.5 h-3.5"></i> ${doc.downloads || 0}</span>
+              </div>
             </div>
 
-            <div class="flex-grow space-y-2.5 w-full">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${badgeColor}">
-                  <i data-lucide="${typeIcon}" class="w-3 h-3"></i> ${doc.type}
+            <h3 class="text-base font-bold text-slate-900 group-hover:text-red-700 transition-colors leading-snug mb-1.5">
+              ${doc.fileUrl ? `<a href="#" onclick="openPdfViewer('${doc.id}'); return false;">${doc.title}</a>` : `<span>${doc.title}</span>`}
+            </h3>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 mb-3">
+              <span class="flex items-center gap-1 font-medium">
+                <i data-lucide="user" class="w-3.5 h-3.5 text-red-600"></i> ${doc.author}
+              </span>
+              ${doc.advisor ? `
+                <span class="flex items-center gap-1 text-slate-500">
+                  <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-slate-400"></i> Tutor: ${doc.advisor}
                 </span>
-                <span class="text-xs text-slate-600 font-medium">
-                  • ${doc.career}
-                </span>
-                <span class="text-xs text-slate-400">
-                  • ${doc.year}
-                </span>
-                ${driveBadge}
-                ${doc.doi ? `<span class="text-[10px] font-mono text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded ml-auto">${doc.doi}</span>` : ''}
-              </div>
+              ` : ''}
+              ${doc.isbn ? `<span class="text-[11px] font-mono text-slate-500 bg-slate-50 px-1.5 py-0.2 rounded border border-slate-200">ISBN: ${doc.isbn}</span>` : ''}
+              ${doc.doi ? `<span class="text-[11px] font-mono text-slate-500 bg-slate-50 px-1.5 py-0.2 rounded border border-slate-200">DOI: ${doc.doi}</span>` : ''}
+            </div>
 
-              <h3 class="text-sm sm:text-base font-bold text-slate-900 hover:text-red-600 transition cursor-pointer leading-snug" onclick="openPdfViewer('${doc.id}')">
-                ${doc.title}
-              </h3>
+            <p class="text-xs text-slate-600 leading-relaxed line-clamp-2 mb-3">
+              ${doc.abstract}
+            </p>
 
-              <div class="text-xs text-slate-600 flex flex-wrap items-center gap-x-4 gap-y-1">
-                <span><strong>Autor:</strong> ${doc.author}</span>
-                ${doc.advisor ? `<span class="text-slate-500"><strong>Tutor/Docente:</strong> ${doc.advisor}</span>` : ''}
-                <span class="text-slate-400"><strong>Págs:</strong> ${doc.pages || 'N/A'}</span>
-              </div>
-
-              <p class="text-xs text-slate-600 leading-relaxed line-clamp-2">
-                ${doc.abstract}
-              </p>
-
-              <div class="flex flex-wrap gap-1.5 pt-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+              <div class="flex flex-wrap items-center gap-1.5">
                 ${keywordsHtml}
               </div>
 
-              <div class="flex flex-wrap items-center justify-between pt-3 border-t border-slate-100 text-xs gap-3">
-                <div class="flex items-center space-x-3 text-slate-500 text-[11px]">
-                  <span class="flex items-center gap-1"><i data-lucide="eye" class="w-3.5 h-3.5 text-slate-400"></i> ${doc.views} lecturas</span>
-                  <span class="flex items-center gap-1"><i data-lucide="download" class="w-3.5 h-3.5 text-slate-400"></i> ${doc.downloads} descargas</span>
-                </div>
-
-                <div class="flex items-center space-x-2">
-                  ${adminControls}
-                  <button onclick="openCitationModal('${doc.id}')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-medium flex items-center gap-1.5 transition">
-                    <i data-lucide="quote" class="w-3.5 h-3.5 text-red-600"></i> Citar
+              <div class="flex items-center gap-2 flex-shrink-0">
+                ${adminControls}
+                <button type="button" onclick="openCitationModal('${doc.id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium flex items-center gap-1 transition">
+                  <i data-lucide="quote" class="w-3.5 h-3.5 text-red-600"></i> Citar
+                </button>
+                ${doc.fileUrl ? `
+                  <button type="button" onclick="openPdfViewer('${doc.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i data-lucide="book-open" class="w-3.5 h-3.5 text-red-400"></i> Leer PDF
                   </button>
-                  <button onclick="openPdfViewer('${doc.id}')" class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-semibold flex items-center gap-1.5 shadow-sm transition">
-                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Leer Online
-                  </button>
-                  <a href="${processed.downloadUrl}" target="_blank" rel="noopener noreferrer" onclick="incrementDownload('${doc.id}')" class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 transition" title="Descargar archivo PDF">
-                    <i data-lucide="download" class="w-4 h-4"></i>
+                  <a href="${doc.fileUrl}" target="_blank" rel="noopener noreferrer" download="${doc.codigo || 'documento'}.pdf" onclick="incrementDownloads('${doc.id}')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Descargar
                   </a>
-                </div>
+                ` : `
+                  <span class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-500 text-[11px] font-medium border border-slate-200 flex items-center gap-1">
+                    <i data-lucide="bookmark" class="w-3.5 h-3.5 text-slate-400"></i> Solo Ficha Bibliográfica
+                  </span>
+                `}
               </div>
             </div>
           </article>
         `;
       }).join('');
 
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function handleSearch() {
@@ -1369,20 +1995,21 @@
       renderCatalog();
     }
 
-    function searchByKeyword(keyword) {
-      document.getElementById('searchInput').value = keyword;
-      handleSearch();
-      window.scrollTo({ top: 320, behavior: 'smooth' });
-    }
-
     function handleFiltersChange() {
       renderCatalog();
+    }
+
+    function setQuickCareer(careerName) {
+      document.getElementById('careerSelect').value = careerName;
+      renderCatalog();
+      document.getElementById('documentsGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function resetFilters() {
       document.getElementById('searchInput').value = '';
       document.getElementById('clearSearchBtn').classList.add('hidden');
-      document.querySelector('input[name="docType"][value="ALL"]').checked = true;
+      const allRadio = document.querySelector('input[name="docType"][value="ALL"]');
+      if (allRadio) allRadio.checked = true;
       document.getElementById('careerSelect').value = 'ALL';
       document.getElementById('yearSelect').value = 'ALL';
       document.getElementById('sortSelect').value = 'recent';
@@ -1394,36 +2021,36 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function setQuickCareer(careerName) {
-      document.getElementById('careerSelect').value = careerName;
-      renderCatalog();
-      window.scrollTo({ top: 380, behavior: 'smooth' });
+    function incrementDownloads(docId) {
+      const doc = catalog.find(d => d.id === docId);
+      if (doc) {
+        doc.downloads = (doc.downloads || 0) + 1;
+        saveCatalog();
+        renderCatalog();
+      }
     }
 
-    // PDF Viewer supporting Google Drive Preview
+    // PDF Viewer Modal
     function openPdfViewer(docId) {
       const doc = catalog.find(d => d.id === docId);
-      if (!doc) return;
+      if (!doc || !doc.fileUrl) {
+        showToast("Este registro no tiene un archivo PDF adjunto.", false);
+        return;
+      }
 
       doc.views = (doc.views || 0) + 1;
       saveCatalog();
       renderCatalog();
-      updateMetrics();
 
       document.getElementById('viewerTitle').innerText = doc.title;
-      document.getElementById('viewerSubtitle').innerText = `${doc.author} • ${doc.career} • ${doc.year}`;
-      
-      const processed = processPdfUrl(doc.pdfUrl);
-      const iframe = document.getElementById('pdfIframe');
-      iframe.src = processed.viewUrl;
-
-      const downloadBtn = document.getElementById('viewerDownloadBtn');
-      downloadBtn.href = processed.downloadUrl;
-      downloadBtn.onclick = () => incrementDownload(doc.id);
+      document.getElementById('viewerSubtitle').innerText = `${doc.author} • ${doc.career} (${doc.year})`;
+      document.getElementById('viewerDownloadBtn').href = doc.fileUrl;
+      document.getElementById('viewerDownloadBtn').download = `${doc.codigo || 'documento'}.pdf`;
+      document.getElementById('pdfIframe').src = doc.fileUrl;
 
       document.getElementById('pdfViewerModal').classList.remove('hidden');
       document.body.style.overflow = 'hidden';
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function closePdfViewer() {
@@ -1432,17 +2059,7 @@
       document.body.style.overflow = 'auto';
     }
 
-    function incrementDownload(docId) {
-      const doc = catalog.find(d => d.id === docId);
-      if (doc) {
-        doc.downloads = (doc.downloads || 0) + 1;
-        saveCatalog();
-        renderCatalog();
-        updateMetrics();
-      }
-    }
-
-    // Citation Generation
+    // Citation Modal
     function openCitationModal(docId) {
       const doc = catalog.find(d => d.id === docId);
       if (!doc) return;
@@ -1450,7 +2067,7 @@
       switchCiteTab('apa');
       document.getElementById('citationModal').classList.remove('hidden');
       document.body.style.overflow = 'hidden';
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function closeCitationModal() {
@@ -1459,68 +2076,70 @@
     }
 
     function switchCiteTab(style) {
+      if (!currentDocumentForCitation) return;
       const doc = currentDocumentForCitation;
-      if (!doc) return;
 
-      ['apa', 'ieee', 'harvard', 'bibtex'].forEach(s => {
-        const tab = document.getElementById(`tab-${s}`);
-        if (s === style) {
-          tab.className = "py-2 px-3 border-b-2 border-red-600 text-red-600";
+      ['apa', 'ieee', 'harvard', 'bibtex'].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (t === style) {
+          el.className = 'py-2 px-3 border-b-2 border-red-600 text-red-600';
         } else {
-          tab.className = "py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700";
+          el.className = 'py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700';
         }
       });
 
-      const box = document.getElementById('citationBox');
-      const instName = "Instituto Superior Tecnológico Vicente León";
-
+      const doiPart = doc.doi ? ` https://doi.org/${doc.doi}` : '';
+      let citationText = '';
       if (style === 'apa') {
-        box.innerText = `${doc.author} (${doc.year}). ${doc.title} [${doc.type}, ${instName}]. Repositorio Digital ISTVL. ${doc.doi ? 'https://doi.org/' + doc.doi : 'https://istvicenteleon.edu.ec'}`;
+        citationText = `${doc.author} (${doc.year}). ${doc.title} [${doc.type}, Instituto Superior Tecnológico Vicente León]. Repositorio Institucional Digital ISTVL.${doiPart}`;
       } else if (style === 'ieee') {
-        box.innerText = `[1] ${doc.author}, "${doc.title}," ${doc.type}, ${doc.career}, ${instName}, Latacunga, Ecuador, ${doc.year}.`;
+        citationText = `[1] ${doc.author}, "${doc.title}," ${doc.type}, Carrera de ${doc.career}, Instituto Superior Tecnológico Vicente León, Latacunga, Ecuador, ${doc.year}.${doc.doi ? ` DOI: ${doc.doi}.` : ''}`;
       } else if (style === 'harvard') {
-        box.innerText = `${doc.author}, ${doc.year}. ${doc.title}. ${doc.type}, Latacunga: ${instName}. Disponible en: <https://istvicenteleon.edu.ec> [Acceso 2026].`;
+        citationText = `${doc.author} (${doc.year}) '${doc.title}', ${doc.type}, Instituto Superior Tecnológico Vicente León, Latacunga.`;
       } else if (style === 'bibtex') {
-        const citeKey = doc.author.split(' ')[0].toLowerCase() + doc.year;
-        box.innerText = `@misc{${citeKey},\n  author    = {${doc.author}},\n  title     = {${doc.title}},\n  institution = {${instName}},\n  year      = {${doc.year}},\n  type      = {${doc.type}},\n  address   = {Latacunga, Cotopaxi, Ecuador}\n}`;
+        const key = (doc.codigo || doc.id).replace(/[^a-zA-Z0-9]/g, '');
+        citationText = `@misc{istvl_${key},\n  author = {${doc.author}},\n  title = {${doc.title}},\n  year = {${doc.year}},${doc.isbn ? `\n  isbn = {${doc.isbn}},` : ''}${doc.doi ? `\n  doi = {${doc.doi}},` : ''}\n  howpublished = {Repositorio Institucional Digital - IST Vicente León},\n  note = {${doc.type} - ${doc.career}}\n}`;
       }
+
+      document.getElementById('citationBox').innerText = citationText;
     }
 
     function copyCitationText() {
       const text = document.getElementById('citationBox').innerText;
-      const tempTextArea = document.createElement("textarea");
-      tempTextArea.value = text;
-      document.body.appendChild(tempTextArea);
-      tempTextArea.select();
-      document.execCommand("copy");
-      document.body.removeChild(tempTextArea);
+      const tempArea = document.createElement('textarea');
+      tempArea.value = text;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempArea);
 
       const notice = document.getElementById('copyConfirmNotice');
-      notice.style.opacity = '1';
-      setTimeout(() => {
-        notice.style.opacity = '0';
-      }, 2500);
+      notice.classList.remove('opacity-0');
+      setTimeout(() => notice.classList.add('opacity-0'), 2500);
     }
 
-    // Upload & Deposit Form
+    // Upload & Deposit Form (Allowed for Admin and Docente)
     function openUploadModal() {
-      if (!isAdminLoggedIn) {
+      if (currentUserRole !== 'admin' && currentUserRole !== 'docente') {
         openAuthModal();
         return;
       }
 
       document.getElementById('editDocId').value = '';
-      document.getElementById('uploadModalTitle').innerText = "Depositar Documento en el Repositorio";
-      document.getElementById('submitDocBtn').innerHTML = '<i data-lucide="check-circle" class="w-4 h-4"></i> Guardar en Repositorio';
+      document.getElementById('uploadModalTitle').innerText = currentUserRole === 'docente' 
+        ? "Publicar Documento Académico (Perfil Docente)" 
+        : "Depositar Documento en el Repositorio";
+      document.getElementById('submitDocBtn').innerHTML = '<i data-lucide="check-circle" class="w-4 h-4"></i> Publicar en Repositorio';
       document.getElementById('uploadForm').reset();
-      selectedUploadedFileBlob = null;
-      document.getElementById('fileUploadPrompt').innerText = "Seleccione o arrastre el archivo PDF";
-      document.querySelector('input[name="pdfSourceType"][value="drive"]').checked = true;
-      togglePdfSourceMode();
+      document.getElementById('newFileUrl').value = '';
+      selectedLocalPdfFile = null;
+      document.getElementById('selectedFileName').innerText = "Haga clic para explorar su PC y seleccionar el archivo PDF";
+      document.getElementById('selectedFileSize').innerText = "Formato soportado: PDF institucional";
+      document.getElementById('uploadProgressWrapper').classList.add('hidden');
 
       document.getElementById('uploadModal').classList.remove('hidden');
       document.body.style.overflow = 'hidden';
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function closeUploadModal() {
@@ -1528,139 +2147,422 @@
       document.body.style.overflow = 'auto';
     }
 
-    function handleFileSelected(input) {
-      if (input.files && input.files[0]) {
-        const file = input.files[0];
-        document.getElementById('fileUploadPrompt').innerText = `Archivo cargado: ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
-        selectedUploadedFileBlob = URL.createObjectURL(file);
-      }
-    }
-
-    function handleUploadSubmit(e) {
+    async function handleUploadSubmit(e) {
       e.preventDefault();
 
-      if (!isAdminLoggedIn) {
+      if (currentUserRole !== 'admin' && currentUserRole !== 'docente') {
         openAuthModal();
         return;
       }
 
       const editId = document.getElementById('editDocId').value;
-      const title = document.getElementById('newTitle').value.trim();
-      const author = document.getElementById('newAuthor').value.trim();
-      const career = document.getElementById('newCareer').value;
-      const type = document.getElementById('newDocType').value;
-      const year = parseInt(document.getElementById('newYear').value) || 2026;
-      const pages = parseInt(document.getElementById('newPages').value) || 50;
-      const advisor = document.getElementById('newAdvisor').value.trim();
-      const doi = document.getElementById('newDoi').value.trim() || `ISTVL-${year}-${career.substring(0,3).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
-      const keywordsRaw = document.getElementById('newKeywords').value;
-      const keywords = keywordsRaw.split(',').map(k => k.trim()).filter(k => k.length > 0);
-      const abstract = document.getElementById('newAbstract').value.trim();
-
-      // Determine PDF URL from Google Drive or Local File
-      const sourceType = document.querySelector('input[name="pdfSourceType"]:checked').value;
-      let finalPdfUrl = "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf";
-
-      if (sourceType === 'drive') {
-        const rawDriveUrl = document.getElementById('googleDriveUrlInput').value.trim();
-        if (rawDriveUrl) {
-          finalPdfUrl = rawDriveUrl;
-        } else if (!editId) {
-          showToast("Por favor ingrese el enlace de Google Drive", false);
-          return;
-        }
-      } else {
-        if (selectedUploadedFileBlob) {
-          finalPdfUrl = selectedUploadedFileBlob;
-        }
+      if (editId && currentUserRole !== 'admin') {
+        showToast("No tiene permisos para modificar obras existentes.", false);
+        return;
       }
 
-      if (editId) {
-        const index = catalog.findIndex(d => d.id === editId);
-        if (index !== -1) {
-          catalog[index].title = title;
-          catalog[index].author = author;
-          catalog[index].advisor = advisor || "Comisión Académica ISTVL";
-          catalog[index].career = career;
-          catalog[index].type = type;
-          catalog[index].year = year;
-          catalog[index].pages = pages;
-          catalog[index].doi = doi;
-          catalog[index].keywords = keywords.length ? keywords : ["Educación", "ISTVL"];
-          catalog[index].abstract = abstract;
+      const submitBtn = document.getElementById('submitDocBtn');
+      const originalBtnHtml = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Guardando...';
+      if (window.lucide) lucide.createIcons();
 
-          if (sourceType === 'drive' && document.getElementById('googleDriveUrlInput').value.trim()) {
-            catalog[index].pdfUrl = document.getElementById('googleDriveUrlInput').value.trim();
-          } else if (selectedUploadedFileBlob) {
-            catalog[index].pdfUrl = selectedUploadedFileBlob;
+      try {
+        const codigo = document.getElementById('newCodigo').value.trim();
+        const isbn = document.getElementById('newIsbn').value.trim();
+        const doi = document.getElementById('newDoi').value.trim();
+        const title = document.getElementById('newTitle').value.trim();
+        const type = document.getElementById('newDocType').value;
+        const career = document.getElementById('newCareer').value;
+        const author = document.getElementById('newAuthor').value.trim();
+        const advisor = document.getElementById('newAdvisor').value.trim();
+        const year = parseInt(document.getElementById('newYear').value) || 2026;
+        const pages = parseInt(document.getElementById('newPages').value) || 50;
+        const keywords = document.getElementById('newKeywords').value.split(',').map(k => k.trim()).filter(Boolean);
+        const abstract = document.getElementById('newAbstract').value.trim();
+
+        if (!codigo) {
+          showToast("El campo Código es obligatorio.", false);
+          return;
+        }
+
+        let fileUrl = document.getElementById('newFileUrl').value.trim();
+        const targetFolderId = getTargetFolderIdByType(type);
+        if (selectedLocalPdfFile) {
+          fileUrl = await processSelectedFileSilently(selectedLocalPdfFile, { codigo, title, type, career });
+        }
+
+        if (editId) {
+          const idx = catalog.findIndex(d => d.id === editId);
+          if (idx !== -1) {
+            catalog[idx] = {
+              ...catalog[idx],
+              codigo,
+              isbn,
+              doi,
+              fileUrl,
+              driveFolderId: targetFolderId,
+              type,
+              career,
+              title,
+              author,
+              advisor,
+              year,
+              pages,
+              keywords,
+              abstract
+            };
+            showToast("Documento actualizado correctamente.");
           }
-
-          saveCatalog();
-          renderCatalog();
-          updateMetrics();
-          closeUploadModal();
-          showToast("¡Documento actualizado con éxito!");
-          return;
+        } else {
+          const newDoc = {
+            id: `istvl-${Date.now()}`,
+            codigo,
+            isbn,
+            doi,
+            fileUrl,
+            driveFolderId: targetFolderId,
+            type,
+            career,
+            title,
+            author,
+            advisor,
+            year,
+            pages,
+            keywords,
+            abstract,
+            views: 1,
+            downloads: 0
+          };
+          catalog.unshift(newDoc);
+          showToast("Documento publicado exitosamente en el repositorio.");
         }
+
+        saveCatalog();
+        renderCatalog();
+        closeUploadModal();
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHtml;
+        if (window.lucide) lucide.createIcons();
       }
-
-      const newDocument = {
-        id: doi,
-        title,
-        author,
-        advisor: advisor || "Comisión Académica ISTVL",
-        career,
-        type,
-        year,
-        pages,
-        doi,
-        keywords: keywords.length ? keywords : ["Educación", "ISTVL"],
-        abstract,
-        views: 1,
-        downloads: 0,
-        pdfUrl: finalPdfUrl
-      };
-
-      catalog.unshift(newDocument);
-      saveCatalog();
-      renderCatalog();
-      updateMetrics();
-
-      closeUploadModal();
-      document.getElementById('uploadForm').reset();
-      selectedUploadedFileBlob = null;
-
-      showToast("¡Documento publicado exitosamente en el Repositorio!");
-      window.scrollTo({ top: 380, behavior: 'smooth' });
     }
 
-    function updateMetrics() {
-      const totalDocs = catalog.length;
-      const thesesCount = catalog.filter(d => d.type === 'Tesis de Grado').length;
-      const totalViews = catalog.reduce((acc, curr) => acc + (curr.views || 0), 0);
-      const totalDownloads = catalog.reduce((acc, curr) => acc + (curr.downloads || 0), 0);
+    // INTERACTIVE PRINTABLE REPORTS (ADMIN ONLY)
+    function openReportsModal() {
+      if (currentUserRole !== 'admin') {
+        showToast("Acceso exclusivo para el Administrador.", false);
+        return;
+      }
+      document.getElementById('reportCareerFilter').value = 'ALL';
+      document.getElementById('reportTypeFilter').value = 'ALL';
+      document.getElementById('reportYearFilter').value = 'ALL';
+      document.getElementById('reportDetailMode').value = 'full';
+      renderReportTable();
+      document.getElementById('reportsModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      if (window.lucide) lucide.createIcons();
+    }
 
-      document.getElementById('statTotalDocs').innerText = totalDocs;
-      document.getElementById('statTotalTheses').innerText = thesesCount;
-      document.getElementById('statTotalViews').innerText = totalViews;
-      document.getElementById('statTotalDownloads').innerText = totalDownloads;
+    function closeReportsModal() {
+      document.getElementById('reportsModal').classList.add('hidden');
+      document.body.style.overflow = 'auto';
+    }
 
-      const countsByCareer = {};
+    function renderReportTable() {
+      const careerFilter = document.getElementById('reportCareerFilter').value;
+      const typeFilter = document.getElementById('reportTypeFilter').value;
+      const yearFilter = document.getElementById('reportYearFilter').value;
+      const mode = document.getElementById('reportDetailMode').value;
+
+      const filtered = catalog.filter(doc => {
+        if (careerFilter !== 'ALL' && doc.career !== careerFilter) return false;
+        if (typeFilter !== 'ALL' && doc.type !== typeFilter) return false;
+        if (yearFilter !== 'ALL' && String(doc.year) !== yearFilter) return false;
+        return true;
+      });
+
+      const now = new Date();
+      document.getElementById('reportGeneratedDate').innerText = `Fecha: ${now.toLocaleDateString('es-EC')} ${now.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' })}`;
+
+      const activeLabels = [];
+      if (careerFilter !== 'ALL') activeLabels.push(careerFilter);
+      if (typeFilter !== 'ALL') activeLabels.push(typeFilter);
+      if (yearFilter !== 'ALL') activeLabels.push(`Año ${yearFilter}`);
+      document.getElementById('reportFilterSummaryText').innerText = `Filtro: ${activeLabels.length ? activeLabels.join(' | ') : 'Catálogo Completo'}`;
+
+      document.getElementById('repTotalCount').innerText = filtered.length;
+      document.getElementById('repWithUrlCount').innerText = filtered.filter(d => Boolean(d.fileUrl)).length;
+      document.getElementById('repTotalViews').innerText = filtered.reduce((acc, d) => acc + (d.views || 0), 0);
+      document.getElementById('repTotalDownloads').innerText = filtered.reduce((acc, d) => acc + (d.downloads || 0), 0);
+
+      const thead = document.getElementById('reportTableHead');
+      const tbody = document.getElementById('reportTableBody');
+
+      if (mode === 'full') {
+        thead.innerHTML = `
+          <tr>
+            <th class="p-2.5 border-r border-slate-700">#</th>
+            <th class="p-2.5 border-r border-slate-700">Código</th>
+            <th class="p-2.5 border-r border-slate-700">Tipo / Año</th>
+            <th class="p-2.5 border-r border-slate-700">Título y Autor(es)</th>
+            <th class="p-2.5 border-r border-slate-700">Carrera</th>
+            <th class="p-2.5 border-r border-slate-700">ISBN / DOI</th>
+            <th class="p-2.5 text-center">Vistas / Desc.</th>
+          </tr>
+        `;
+      } else {
+        thead.innerHTML = `
+          <tr>
+            <th class="p-2.5 border-r border-slate-700">#</th>
+            <th class="p-2.5 border-r border-slate-700">Código</th>
+            <th class="p-2.5 border-r border-slate-700">Título</th>
+            <th class="p-2.5 border-r border-slate-700">Autor(es)</th>
+            <th class="p-2.5 border-r border-slate-700">Carrera</th>
+            <th class="p-2.5">Tipo / Año</th>
+          </tr>
+        `;
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-500">No existen registros con los criterios seleccionados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((doc, idx) => {
+        if (mode === 'full') {
+          const ids = [doc.isbn ? `ISBN: ${doc.isbn}` : '', doc.doi ? `DOI: ${doc.doi}` : ''].filter(Boolean).join('<br>') || '—';
+          return `
+            <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'}">
+              <td class="p-2 font-semibold text-slate-500 border-r border-slate-200">${idx + 1}</td>
+              <td class="p-2 font-mono font-bold text-slate-800 border-r border-slate-200 whitespace-nowrap">${doc.codigo || 'S/C'}</td>
+              <td class="p-2 border-r border-slate-200 whitespace-nowrap">
+                <span class="font-semibold text-red-700 block">${doc.type}</span>
+                <span class="text-slate-500">${doc.year}</span>
+              </td>
+              <td class="p-2 border-r border-slate-200">
+                <p class="font-bold text-slate-900 leading-snug">${doc.title}</p>
+                <p class="text-slate-600 mt-0.5">${doc.author}</p>
+              </td>
+              <td class="p-2 text-slate-700 border-r border-slate-200">${doc.career}</td>
+              <td class="p-2 font-mono text-[10px] text-slate-600 border-r border-slate-200">${ids}</td>
+              <td class="p-2 text-center font-semibold text-slate-700 whitespace-nowrap">${doc.views || 0} / ${doc.downloads || 0}</td>
+            </tr>
+          `;
+        } else {
+          return `
+            <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'}">
+              <td class="p-2 font-semibold text-slate-500 border-r border-slate-200">${idx + 1}</td>
+              <td class="p-2 font-mono font-bold text-slate-800 border-r border-slate-200 whitespace-nowrap">${doc.codigo || 'S/C'}</td>
+              <td class="p-2 font-bold text-slate-900 border-r border-slate-200">${doc.title}</td>
+              <td class="p-2 text-slate-700 border-r border-slate-200">${doc.author}</td>
+              <td class="p-2 text-slate-700 border-r border-slate-200">${doc.career}</td>
+              <td class="p-2 whitespace-nowrap"><span class="font-semibold text-red-700">${doc.type}</span> (${doc.year})</td>
+            </tr>
+          `;
+        }
+      }).join('');
+    }
+
+    function printInstitutionalReport() {
+      window.print();
+    }
+
+    // USER MANAGEMENT MODULE (ADMIN ONLY)
+    function openUsersModal() {
+      if (currentUserRole !== 'admin') {
+        showToast("Acceso exclusivo para el Administrador.", false);
+        return;
+      }
+      resetAdminUserForm();
+      document.getElementById('searchUsersInput').value = '';
+      renderUsersTable();
+      document.getElementById('usersManagementModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeUsersModal() {
+      document.getElementById('usersManagementModal').classList.add('hidden');
+      document.body.style.overflow = 'auto';
+    }
+
+    function resetAdminUserForm() {
+      document.getElementById('editUserIndex').value = '-1';
+      document.getElementById('adminUserForm').reset();
+      document.getElementById('adminUserFormTitle').innerHTML = '<i data-lucide="user-plus" class="w-4 h-4 text-red-600"></i> Registrar Nuevo Docente';
+      document.getElementById('adminSaveUserBtn').innerHTML = '<i data-lucide="save" class="w-3.5 h-3.5"></i> Guardar Usuario Docente';
+      document.getElementById('cancelEditUserBtn').classList.add('hidden');
+      document.getElementById('adminUserErrorMsg').classList.add('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function handleAdminSaveUser(e) {
+      e.preventDefault();
+      if (currentUserRole !== 'admin') return;
+
+      const editIdx = parseInt(document.getElementById('editUserIndex').value, 10);
+      const name = document.getElementById('adminDocenteName').value.trim();
+      const email = document.getElementById('adminDocenteEmail').value.trim().toLowerCase();
+      const cedula = document.getElementById('adminDocenteCedula').value.trim();
+      const errorBox = document.getElementById('adminUserErrorMsg');
+
+      if (!email.endsWith('@istvicenteleon.edu.ec')) {
+        errorBox.innerText = "El correo debe pertenecer al dominio institucional (@istvicenteleon.edu.ec).";
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      if (email === ADMIN_ACCOUNT.email.toLowerCase()) {
+        errorBox.innerText = "No puede utilizar el correo reservado de Administración.";
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      if (!/^\d{10}$/.test(cedula)) {
+        errorBox.innerText = "La cédula debe tener exactamente 10 dígitos numéricos.";
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      const duplicate = registeredDocentes.some((u, idx) => idx !== editIdx && (u.email === email || u.cedula === cedula));
+      if (duplicate) {
+        errorBox.innerText = "Ya existe otro docente registrado con ese correo o número de cédula.";
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      if (editIdx >= 0 && editIdx < registeredDocentes.length) {
+        registeredDocentes[editIdx] = { name, email, cedula, role: 'docente' };
+        showToast("Datos del docente actualizados correctamente.");
+      } else {
+        registeredDocentes.push({ name, email, cedula, role: 'docente' });
+        showToast(`Usuario docente "${name}" creado exitosamente.`);
+      }
+
+      localStorage.setItem('istvl_docentes_users', JSON.stringify(registeredDocentes));
+      resetAdminUserForm();
+      renderUsersTable();
+    }
+
+    function editAdminUser(index) {
+      if (currentUserRole !== 'admin') return;
+      const user = registeredDocentes[index];
+      if (!user) return;
+
+      document.getElementById('editUserIndex').value = String(index);
+      document.getElementById('adminDocenteName').value = user.name;
+      document.getElementById('adminDocenteEmail').value = user.email;
+      document.getElementById('adminDocenteCedula').value = user.cedula;
+
+      document.getElementById('adminUserFormTitle').innerHTML = '<i data-lucide="user-cog" class="w-4 h-4 text-blue-600"></i> Editando Cuenta Docente';
+      document.getElementById('adminSaveUserBtn').innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i> Actualizar Usuario';
+      document.getElementById('cancelEditUserBtn').classList.remove('hidden');
+      document.getElementById('adminUserErrorMsg').classList.add('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function deleteAdminUser(index) {
+      if (currentUserRole !== 'admin') return;
+      const user = registeredDocentes[index];
+      if (!user) return;
+
+      registeredDocentes.splice(index, 1);
+      localStorage.setItem('istvl_docentes_users', JSON.stringify(registeredDocentes));
+      if (parseInt(document.getElementById('editUserIndex').value, 10) === index) {
+        resetAdminUserForm();
+      }
+      renderUsersTable();
+      showToast(`Cuenta de ${user.name} eliminada del sistema.`);
+    }
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('usersTableBody');
+      const countBadge = document.getElementById('totalDocentesCountBadge');
+      const query = (document.getElementById('searchUsersInput')?.value || '').toLowerCase().trim();
+
+      countBadge.innerText = registeredDocentes.length;
+
+      const filteredWithIndex = registeredDocentes
+        .map((u, originalIndex) => ({ ...u, originalIndex }))
+        .filter(u => !query || `${u.name} ${u.email} ${u.cedula}`.toLowerCase().includes(query));
+
+      if (filteredWithIndex.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="p-6 text-center text-slate-500">
+              ${registeredDocentes.length === 0 ? 'Aún no hay docentes registrados en el sistema.' : 'No se encontraron docentes con ese criterio.'}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filteredWithIndex.map((u, idx) => `
+        <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'} hover:bg-red-50/30 transition">
+          <td class="p-2.5 font-semibold text-slate-500 border-r border-slate-200">${idx + 1}</td>
+          <td class="p-2.5 font-bold text-slate-900 border-r border-slate-200">${u.name}</td>
+          <td class="p-2.5 text-slate-700 border-r border-slate-200 font-mono text-[11px]">${u.email}</td>
+          <td class="p-2.5 text-slate-700 border-r border-slate-200 font-mono font-semibold">${u.cedula}</td>
+          <td class="p-2.5 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" onclick="editAdminUser(${u.originalIndex})" title="Editar docente" class="p-1.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" onclick="deleteAdminUser(${u.originalIndex})" title="Eliminar cuenta" class="p-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Stats Modal
+    function toggleStatsModal() {
+      const modal = document.getElementById('statsModal');
+      if (modal.classList.contains('hidden')) {
+        updateStatsView();
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      } else {
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateStatsView() {
+      document.getElementById('statTotalDocs').innerText = catalog.length;
+      document.getElementById('statTotalTheses').innerText = catalog.filter(d => d.type === 'Tesis de Grado').length;
+      document.getElementById('statTotalDownloads').innerText = catalog.reduce((acc, d) => acc + (d.downloads || 0), 0);
+      document.getElementById('statTotalViews').innerText = catalog.reduce((acc, d) => acc + (d.views || 0), 0);
+
+      const counts = {};
       catalog.forEach(d => {
-        countsByCareer[d.career] = (countsByCareer[d.career] || 0) + 1;
+        counts[d.career] = (counts[d.career] || 0) + 1;
       });
 
       const barsContainer = document.getElementById('statsCareerBars');
-      barsContainer.innerHTML = Object.keys(countsByCareer).map(career => {
-        const count = countsByCareer[career];
-        const pct = Math.round((count / totalDocs) * 100);
+      const total = catalog.length || 1;
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+      if (entries.length === 0) {
+        barsContainer.innerHTML = `<p class="text-slate-400 text-center py-4">Aún no existen documentos publicados para mostrar estadísticas por carrera.</p>`;
+        return;
+      }
+
+      barsContainer.innerHTML = entries.map(([career, count]) => {
+        const pct = Math.round((count / total) * 100);
         return `
           <div>
-            <div class="flex justify-between text-[11px] mb-1 font-medium text-slate-700">
-              <span class="truncate max-w-[280px]">${career}</span>
-              <span class="text-slate-500">${count} (${pct}%)</span>
+            <div class="flex justify-between text-slate-700 font-medium mb-1">
+              <span>${career}</span>
+              <span class="font-bold text-red-600">${count} (${pct}%)</span>
             </div>
-            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+            <div class="w-full bg-slate-100 rounded-full h-2">
               <div class="bg-red-600 h-2 rounded-full" style="width: ${pct}%"></div>
             </div>
           </div>
@@ -1668,35 +2570,26 @@
       }).join('');
     }
 
-    function toggleStatsModal() {
-      const modal = document.getElementById('statsModal');
-      modal.classList.toggle('hidden');
-      if (!modal.classList.contains('hidden')) {
-        updateMetrics();
-        lucide.createIcons();
-      }
-    }
-
+    // Export / Import JSON Backup
     function exportDataJson() {
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(catalog, null, 2));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `repositorio_istvl_backup_${new Date().toISOString().slice(0,10)}.json`);
+      downloadAnchor.setAttribute("download", `respaldo_repositorio_istvl_${new Date().toISOString().slice(0, 10)}.json`);
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
-      showToast("Respaldo del repositorio generado en archivo JSON.");
+      showToast("Respaldo del catálogo descargado en formato JSON.");
     }
 
     function importDataJson(event) {
-      if (!isAdminLoggedIn) {
-        openAuthModal();
+      if (currentUserRole !== 'admin') {
+        showToast("Solo el Administrador puede importar respaldos.", false);
         return;
       }
 
       const file = event.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
@@ -1705,21 +2598,22 @@
             catalog = imported;
             saveCatalog();
             renderCatalog();
-            updateMetrics();
-            showToast("Base de datos institucional restaurada con éxito.");
+            showToast(`Catálogo restaurado con éxito (${catalog.length} obras).`);
+          } else {
+            showToast("El archivo JSON no tiene un formato válido.", false);
           }
         } catch (err) {
-          showToast("Archivo JSON no válido", false);
+          showToast("Error al leer el archivo JSON.", false);
         }
       };
       reader.readAsText(file);
     }
 
-    window.onload = function() {
+    // Initialize immediately on DOM ready
+    document.addEventListener('DOMContentLoaded', function() {
       initData();
-    };
+      if (window.lucide) lucide.createIcons();
+    });
   </script>
 </body>
 </html>
-
-    
